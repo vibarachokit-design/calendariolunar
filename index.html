@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌙 Calendario Lunar Agrícola</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3e 50%, #0a0a1a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        #stars-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            text-align: center;
+            padding: 20px 0 30px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #f0e68c, #ffd700, #f0a500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite;
+            font-weight: 700;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        header p {
+            color: #a0a0c0;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        .header-controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #c0c0e0;
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+            transform: translateY(-2px);
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: rgba(20, 20, 50, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(100, 100, 200, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #c0c0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            font-size: 1.4rem;
+        }
+
+        /* ===== CALENDARIO ===== */
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 5px;
+        }
+
+        .calendar-nav .month-year {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .calendar-nav button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #c0c0e0;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .calendar-nav button:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffd700;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #7070a0;
+            padding: 8px 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calendar-day {
+            min-height: 80px;
+            padding: 6px;
+            border-radius: 10px;
+            background: rgba(30, 30, 60, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .calendar-day:hover {
+            background: rgba(50, 50, 100, 0.4);
+            transform: scale(1.02);
+            z-index: 2;
+            border-color: rgba(255, 215, 0, 0.2);
+        }
+
+        .calendar-day.today {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.08);
+        }
+
+        .calendar-day .day-number {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #c0c0e0;
+            margin-bottom: 3px;
+        }
+
+        .calendar-day .day-phase {
+            font-size: 0.7rem;
+            color: #9090b0;
+        }
+
+        .calendar-day .day-activities {
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .calendar-day .day-activities .activity-tag {
+            font-size: 0.55rem;
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: #ffd700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .calendar-day .day-activities .activity-tag.poda { background: rgba(255, 100, 100, 0.15); border-color: rgba(255, 100, 100, 0.3); color: #ff6b6b; }
+        .calendar-day .day-activities .activity-tag.siembra { background: rgba(100, 255, 100, 0.12); border-color: rgba(100, 255, 100, 0.2); color: #51cf66; }
+        .calendar-day .day-activities .activity-tag.cosecha { background: rgba(255, 215, 0, 0.15); border-color: rgba(255, 215, 0, 0.3); color: #ffd700; }
+        .calendar-day .day-activities .activity-tag.trasplante { background: rgba(100, 150, 255, 0.12); border-color: rgba(100, 150, 255, 0.2); color: #4dabf7; }
+        .calendar-day .day-activities .activity-tag.abonar { background: rgba(200, 150, 100, 0.12); border-color: rgba(200, 150, 100, 0.2); color: #e9a97a; }
+        .calendar-day .day-activities .activity-tag.plagas { background: rgba(255, 50, 50, 0.1); border-color: rgba(255, 50, 50, 0.2); color: #ff6b6b; }
+        .calendar-day .day-activities .activity-tag.crecimiento { background: rgba(100, 255, 200, 0.1); border-color: rgba(100, 255, 200, 0.15); color: #63e6be; }
+        .calendar-day .day-activities .activity-tag.revitalizar { background: rgba(200, 100, 255, 0.1); border-color: rgba(200, 100, 255, 0.15); color: #cc9eff; }
+        .calendar-day .day-activities .activity-tag.depilacion { background: rgba(255, 200, 100, 0.08); border-color: rgba(255, 200, 100, 0.15); color: #fcc419; }
+        .calendar-day .day-activities .activity-tag.corte { background: rgba(100, 200, 255, 0.08); border-color: rgba(100, 200, 255, 0.15); color: #74c0fc; }
+
+        .calendar-day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .calendar-day.empty:hover {
+            transform: none;
+            border-color: transparent;
+        }
+
+        /* ===== POPUP CENTRADO ===== */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .popup-content {
+            background: linear-gradient(145deg, #1a1a3e, #2a2a5a);
+            border-radius: 24px;
+            padding: 35px 40px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            animation: scaleIn 0.3s ease;
+            position: relative;
+        }
+
+        .popup-content .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #7070a0;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: color 0.3s;
+            line-height: 1;
+        }
+
+        .popup-content .popup-close:hover {
+            color: #ff6b6b;
+        }
+
+        .popup-content .popup-date {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .popup-content .popup-phase {
+            font-size: 1.6rem;
+            color: #c0c0e0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .popup-content .popup-phase .phase-emoji-big {
+            font-size: 2.5rem;
+        }
+
+        .popup-content .popup-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #a0a0c0;
+            margin: 20px 0 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 8px;
+        }
+
+        .popup-content .popup-activities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .popup-content .popup-activities .act-tag {
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            color: #ffd700;
+        }
+
+        .popup-content .popup-activities .act-tag.poda { background: rgba(255, 100, 100, 0.15); border-color: rgba(255, 100, 100, 0.3); color: #ff6b6b; }
+        .popup-content .popup-activities .act-tag.siembra { background: rgba(100, 255, 100, 0.12); border-color: rgba(100, 255, 100, 0.2); color: #51cf66; }
+        .popup-content .popup-activities .act-tag.cosecha { background: rgba(255, 215, 0, 0.15); border-color: rgba(255, 215, 0, 0.3); color: #ffd700; }
+        .popup-content .popup-activities .act-tag.trasplante { background: rgba(100, 150, 255, 0.12); border-color: rgba(100, 150, 255, 0.2); color: #4dabf7; }
+        .popup-content .popup-activities .act-tag.abonar { background: rgba(200, 150, 100, 0.12); border-color: rgba(200, 150, 100, 0.2); color: #e9a97a; }
+        .popup-content .popup-activities .act-tag.plagas { background: rgba(255, 50, 50, 0.1); border-color: rgba(255, 50, 50, 0.2); color: #ff6b6b; }
+        .popup-content .popup-activities .act-tag.crecimiento { background: rgba(100, 255, 200, 0.1); border-color: rgba(100, 255, 200, 0.15); color: #63e6be; }
+        .popup-content .popup-activities .act-tag.revitalizar { background: rgba(200, 100, 255, 0.1); border-color: rgba(200, 100, 255, 0.15); color: #cc9eff; }
+        .popup-content .popup-activities .act-tag.depilacion { background: rgba(255, 200, 100, 0.08); border-color: rgba(255, 200, 100, 0.15); color: #fcc419; }
+        .popup-content .popup-activities .act-tag.corte { background: rgba(100, 200, 255, 0.08); border-color: rgba(100, 200, 255, 0.15); color: #74c0fc; }
+
+        /* ===== BOTONES DEL POPUP ===== */
+        .popup-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .popup-buttons .btn-popup {
+            padding: 14px 20px;
+            border-radius: 14px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .popup-buttons .btn-popup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .popup-buttons .btn-youtube {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+        }
+
+        .popup-buttons .btn-youtube:hover {
+            background: linear-gradient(135deg, #ff1a1a, #dd0000);
+        }
+
+        .popup-buttons .btn-whatsapp {
+            background: linear-gradient(135deg, #25d366, #128C7E);
+            color: white;
+        }
+
+        .popup-buttons .btn-whatsapp:hover {
+            background: linear-gradient(135deg, #30d96e, #1a9a8a);
+        }
+
+        .popup-buttons .btn-add-activity {
+            background: rgba(255, 215, 0, 0.15);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            color: #ffd700;
+        }
+
+        .popup-buttons .btn-add-activity:hover {
+            background: rgba(255, 215, 0, 0.25);
+        }
+
+        /* ===== FASE ACTUAL ===== */
+        .current-phase {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.05);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .current-phase .phase-emoji {
+            font-size: 3rem;
+        }
+
+        .current-phase .phase-info {
+            text-align: center;
+        }
+
+        .current-phase .phase-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .current-phase .phase-date {
+            font-size: 0.9rem;
+            color: #a0a0c0;
+        }
+
+        .current-phase .phase-recommendation {
+            font-size: 0.9rem;
+            color: #c0c0e0;
+            max-width: 300px;
+            text-align: center;
+        }
+
+        /* ===== NOTIFICACIONES ===== */
+        #notificationContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 99999;
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .notification {
+            background: rgba(20, 20, 50, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 14px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4a9eff;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            animation: slideInRight 0.4s ease;
+            color: #e0e0e0;
+            cursor: pointer;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success { border-left-color: #4caf50; }
+        .notification.warning { border-left-color: #ffd700; }
+        .notification.info { border-left-color: #4a9eff; }
+        .notification-title { font-weight: 700; font-size: 0.95rem; }
+        .notification-title.success { color: #4caf50; }
+        .notification-title.warning { color: #ffd700; }
+        .notification-title.info { color: #4a9eff; }
+        .notification-message { font-size: 0.85rem; opacity: 0.9; margin-top: 3px; }
+
+        /* ===== LEYENDA ===== */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .legend .legend-item {
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #b0b0d0;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .calendar-day { min-height: 70px; padding: 4px; }
+            .calendar-day .day-number { font-size: 0.85rem; }
+            .calendar-day .day-activities .activity-tag { font-size: 0.45rem; padding: 1px 4px; }
+            .calendar-day .day-phase { font-size: 0.6rem; }
+            header h1 { font-size: 2rem; }
+            .current-phase { flex-direction: column; text-align: center; }
+            .popup-content { padding: 25px 20px; }
+            .popup-content .popup-date { font-size: 1.5rem; }
+            .popup-content .popup-phase { font-size: 1.2rem; }
+            .popup-content .popup-activities .act-tag { font-size: 0.95rem; padding: 6px 14px; }
+        }
+
+        @media (max-width: 480px) {
+            .calendar-grid { gap: 2px; }
+            .calendar-day { min-height: 60px; padding: 3px; }
+            .calendar-day .day-number { font-size: 0.75rem; }
+            .calendar-day .day-activities .activity-tag { font-size: 0.4rem; padding: 1px 3px; }
+            .calendar-nav .month-year { font-size: 1.1rem; }
+            .popup-content { padding: 20px 15px; }
+            .popup-content .popup-date { font-size: 1.2rem; }
+            .popup-content .popup-phase { font-size: 1rem; }
+            .popup-content .popup-activities .act-tag { font-size: 0.85rem; padding: 5px 12px; }
+            .popup-buttons .btn-popup { font-size: 0.95rem; padding: 12px 16px; }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(30, 30, 60, 0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 215, 0, 0.2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 215, 0, 0.4); }
+    </style>
+</head>
+<body>
+    <canvas id="stars-canvas"></canvas>
+
+    <div id="notificationContainer"></div>
+
+    <div class="container">
+        <header>
+            <h1>🌙 Calendario Lunar Agrícola</h1>
+            <p>📅 Planifica tus siembras, podas y cosechas según la luna</p>
+            <div class="header-controls">
+                <button class="btn-secondary" onclick="goToday()">📍 Hoy</button>
+                <button class="btn-secondary" onclick="toggleTheme()">🌓 Tema</button>
+                <button class="btn-secondary" onclick="toggleMusic()">🎵 Música</button>
+                <button class="btn-secondary" onclick="exportCalendar()">💾 Exportar</button>
+                <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📂 Importar</button>
+                <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importCalendar(event)">
+            </div>
+        </header>
+
+        <!-- ===== FASE ACTUAL ===== -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">🌙</span> Fase Lunar Actual
+            </div>
+            <div class="current-phase" id="currentPhase">
+                <div class="phase-emoji" id="phaseEmoji">🌕</div>
+                <div class="phase-info">
+                    <div class="phase-name" id="phaseName">Luna Llena</div>
+                    <div class="phase-date" id="phaseDate">Cargando...</div>
+                </div>
+                <div class="phase-recommendation" id="phaseRecommendation">
+                    🌱 Momento ideal para cosechar y recolectar semillas
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CALENDARIO ===== -->
+        <div class="card">
+            <div class="calendar-nav">
+                <button id="prevMonth">◀</button>
+                <span class="month-year" id="monthYear">Agosto 2026</span>
+                <button id="nextMonth">▶</button>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <!-- ===== LEYENDA ===== -->
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">📖</span> Leyenda de Actividades
+            </div>
+            <div class="legend">
+                <span class="legend-item" style="color:#ffd700;">🌱 Siembra</span>
+                <span class="legend-item" style="color:#ff6b6b;">✂️ Poda</span>
+                <span class="legend-item" style="color:#51cf66;">🍅 Cosecha</span>
+                <span class="legend-item" style="color:#4dabf7;">🔄 Trasplante</span>
+                <span class="legend-item" style="color:#e9a97a;">🧪 Abonar</span>
+                <span class="legend-item" style="color:#ff6b6b;">🐛 Control de plagas</span>
+                <span class="legend-item" style="color:#63e6be;">📈 Crecimiento</span>
+                <span class="legend-item" style="color:#cc9eff;">💪 Revitalizar</span>
+                <span class="legend-item" style="color:#fcc419;">🧴 Depilación</span>
+                <span class="legend-item" style="color:#74c0fc;">💇 Corte de pelo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== POPUP CENTRADO ===== -->
+    <div class="popup-overlay" id="popupOverlay" onclick="closePopup(event)">
+        <div class="popup-content" onclick="event.stopPropagation()">
+            <button class="popup-close" onclick="closePopup()">✕</button>
+            
+            <div class="popup-date" id="popupDate">1 de Agosto 2026</div>
+            <div class="popup-phase">
+                <span class="phase-emoji-big" id="popupPhaseEmoji">🌕</span>
+                <span id="popupPhaseName">Luna Llena</span>
+            </div>
+
+            <div class="popup-section-title">📋 Actividades recomendadas</div>
+            <div class="popup-activities" id="popupActivities">
+                <span class="act-tag">🌱 Siembra</span>
+                <span class="act-tag poda">✂️ Poda</span>
+            </div>
+
+            <div class="popup-buttons">
+                <a href="#" class="btn-popup btn-youtube" id="popupYoutubeBtn" target="_blank">
+                    ▶️ Ver video en YouTube
+                </a>
+                <a href="#" class="btn-popup btn-whatsapp" id="popupWhatsappBtn" target="_blank">
+                    💬 Enviar sugerencia por WhatsApp
+                </a>
+                <button class="btn-popup btn-add-activity" onclick="addCustomActivityFromPopup()">
+                    ➕ Agregar actividad personalizada
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURACIÓN
+        // ============================================
+        const MOON_PHASES = [
+            { name: 'Luna Nueva', emoji: '🌑', days: 0 },
+            { name: 'Cuarto Creciente', emoji: '🌒', days: 7.4 },
+            { name: 'Luna Llena', emoji: '🌕', days: 14.8 },
+            { name: 'Cuarto Menguante', emoji: '🌘', days: 22.1 }
+        ];
+
+        // ============================================
+        // VIDEOS DE YOUTUBE POR ACTIVIDAD
+        // ============================================
+        const YOUTUBE_VIDEOS = {
+            'siembra': 'https://www.youtube.com/results?search_query=como+sembrar+plantas+en+agosto',
+            'poda': 'https://www.youtube.com/results?search_query=como+poda+plantas+frutales',
+            'cosecha': 'https://www.youtube.com/results?search_query=como+cosechar+plantas',
+            'trasplante': 'https://www.youtube.com/results?search_query=como+trasplantar+plantas',
+            'abonar': 'https://www.youtube.com/results?search_query=como+abonar+plantas+organico',
+            'plagas': 'https://www.youtube.com/results?search_query=control+de+plagas+en+plantas',
+            'crecimiento': 'https://www.youtube.com/results?search_query=como+acelerar+crecimiento+plantas',
+            'revitalizar': 'https://www.youtube.com/results?search_query=como+revitalizar+plantas',
+            'depilacion': 'https://www.youtube.com/results?search_query=depilacion+lunar+calendario',
+            'corte': 'https://www.youtube.com/results?search_query=corte+de+pelo+fase+lunar'
+        };
+
+        // ============================================
+        // ACTIVIDADES POR FASE LUNAR
+        // ============================================
+        const ACTIVITIES_BY_PHASE = {
+            'Luna Nueva': {
+                emoji: '🌑',
+                activities: ['Siembra de plantas de raíz', 'Poda', 'Corte de pelo'],
+                recommendation: 'Ideal para sembrar raíces y podar'
+            },
+            'Cuarto Creciente': {
+                emoji: '🌒',
+                activities: ['Siembra de plantas de fruto', 'Crecimiento', 'Corte de pelo'],
+                recommendation: 'Perfecto para siembra de frutos y crecimiento'
+            },
+            'Luna Llena': {
+                emoji: '🌕',
+                activities: ['Trasplante de plantas con flor', 'Siembra de plantas de hoja', 'Poda'],
+                recommendation: 'Momento para cosechar y trasplantar'
+            },
+            'Cuarto Menguante': {
+                emoji: '🌘',
+                activities: ['Control de plagas', 'Siembra de plantas de raíz', 'Trasplante', 'Depilación', 'Corte de pelo', 'Revitalizar'],
+                recommendation: 'Ideal para control de plagas y trasplantes'
+            }
+        };
+
+        // ============================================
+        // ESTADO
+        // ============================================
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let currentTheme = localStorage.getItem('lunarTheme') || 'dark';
+        let isMusicPlaying = false;
+        let audioCtx = null;
+        let musicInterval = null;
+        let audioInitialized = false;
+        let customActivities = JSON.parse(localStorage.getItem('lunarCustomActivities')) || {};
+        let popupData = null;
+
+        // ============================================
+        // ESTRELLAS
+        // ============================================
+        function initStars() {
+            const canvas = document.getElementById('stars-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const stars = [];
+            for (let i = 0; i < 120; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5 + 0.5,
+                    speed: Math.random() * 0.01 + 0.005,
+                    opacity: Math.random() * 0.8 + 0.2
+                });
+            }
+
+            function drawStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(star => {
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.fill();
+                    star.y += star.speed;
+                    if (star.y > canvas.height) {
+                        star.y = 0;
+                        star.x = Math.random() * canvas.width;
+                    }
+                });
+                requestAnimationFrame(drawStars);
+            }
+            drawStars();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // ============================================
+        // FUNCIONES LUNARES
+        // ============================================
+        function getMoonPhase(date = new Date()) {
+            const knownNewMoon = new Date(2026, 0, 17);
+            const diffDays = (date - knownNewMoon) / (1000 * 60 * 60 * 24);
+            const cycleDays = ((diffDays % 29.53) + 29.53) % 29.53;
+
+            let phaseIndex = 0;
+            if (cycleDays < 1 || cycleDays >= 28.5) phaseIndex = 0;
+            else if (cycleDays >= 1 && cycleDays < 7) phaseIndex = 1;
+            else if (cycleDays >= 7 && cycleDays < 14.5) phaseIndex = 2;
+            else if (cycleDays >= 14.5 && cycleDays < 22) phaseIndex = 3;
+            else phaseIndex = 0;
+
+            return {
+                ...MOON_PHASES[phaseIndex],
+                phaseIndex: phaseIndex,
+                dayOfCycle: Math.round(cycleDays),
+                progress: (cycleDays / 29.53) * 100
+            };
+        }
+
+        function getMoonPhaseForDate(date) {
+            const knownNewMoon = new Date(2026, 0, 17);
+            const diffDays = (date - knownNewMoon) / (1000 * 60 * 60 * 24);
+            const cycleDays = ((diffDays % 29.53) + 29.53) % 29.53;
+
+            let phaseIndex = 0;
+            if (cycleDays < 1 || cycleDays >= 28.5) phaseIndex = 0;
+            else if (cycleDays >= 1 && cycleDays < 7) phaseIndex = 1;
+            else if (cycleDays >= 7 && cycleDays < 14.5) phaseIndex = 2;
+            else if (cycleDays >= 14.5 && cycleDays < 22) phaseIndex = 3;
+            else phaseIndex = 0;
+
+            return {
+                ...MOON_PHASES[phaseIndex],
+                phaseIndex: phaseIndex,
+                dayOfCycle: Math.round(cycleDays)
+            };
+        }
+
+        // ============================================
+        // OBTENER ACTIVIDADES
+        // ============================================
+        function getActivitiesForDay(day, month, year) {
+            const date = new Date(year, month, day);
+            const phase = getMoonPhaseForDate(date);
+            const phaseName = phase.name;
+            
+            let activities = [];
+            
+            if (phaseName === 'Luna Llena') {
+                activities = ['Trasplante de plantas con flor', 'Siembra de plantas de hoja', 'Poda'];
+            } else if (phaseName === 'Cuarto Menguante') {
+                activities = ['Control de plagas', 'Siembra de plantas de raíz', 'Trasplante'];
+                if (day >= 16 && day <= 18) activities.push('Depilación');
+                if (day >= 17 && day <= 19) activities.push('Corte de pelo');
+                if (day >= 19 && day <= 21) activities.push('Revitalizar');
+            } else if (phaseName === 'Luna Nueva') {
+                activities = ['Poda', 'Corte de pelo'];
+                if (day >= 23 && day <= 25) activities.push('Depilación');
+                if (day >= 24 && day <= 26) activities.push('Corte de pelo');
+                if (day >= 26 && day <= 28) activities.push('Crecimiento');
+            } else if (phaseName === 'Cuarto Creciente') {
+                activities = ['Corte de pelo', 'Crecimiento', 'Siembra de plantas de fruto'];
+                if (day >= 30 && day <= 31) activities.push('Abonar');
+            }
+
+            const daySpecific = {
+                1: ['Abonar'],
+                2: ['Siembra de plantas de hoja'],
+                5: ['Poda'],
+                6: ['Siembra de plantas de hoja'],
+                7: ['Siembra de plantas de hoja'],
+                8: ['Trasplante de plantas con flor'],
+                9: ['Poda'],
+                10: ['Siembra de plantas de hoja'],
+                11: ['Siembra de plantas de hoja'],
+                12: ['Control de plagas'],
+                13: ['Siembra de plantas de raíz'],
+                14: ['Trasplante'],
+                15: ['Control de plagas'],
+                22: ['Poda'],
+                23: ['Poda'],
+                24: ['Abonar'],
+                25: ['Abonar'],
+                26: ['Abonar'],
+                27: ['Crecimiento'],
+                28: ['Crecimiento'],
+                29: ['Abonar'],
+                30: ['Abonar'],
+                31: ['Abonar']
+            };
+
+            if (daySpecific[day]) {
+                activities = [...new Set([...activities, ...daySpecific[day]])];
+            }
+
+            const key = `${year}-${month}-${day}`;
+            if (customActivities[key]) {
+                activities = [...new Set([...activities, ...customActivities[key]])];
+            }
+
+            return activities;
+        }
+
+        function getActivityClass(activity) {
+            const lower = activity.toLowerCase();
+            if (lower.includes('pod')) return 'poda';
+            if (lower.includes('siembra') || lower.includes('sem')) return 'siembra';
+            if (lower.includes('cosecha') || lower.includes('fruto')) return 'cosecha';
+            if (lower.includes('trasplante')) return 'trasplante';
+            if (lower.includes('abonar')) return 'abonar';
+            if (lower.includes('plaga') || lower.includes('control')) return 'plagas';
+            if (lower.includes('crecimiento')) return 'crecimiento';
+            if (lower.includes('revitalizar')) return 'revitalizar';
+            if (lower.includes('depil')) return 'depilacion';
+            if (lower.includes('corte')) return 'corte';
+            return '';
+        }
+
+        function getYouTubeLink(activity) {
+            const lower = activity.toLowerCase();
+            if (lower.includes('siembra')) return YOUTUBE_VIDEOS.siembra;
+            if (lower.includes('pod')) return YOUTUBE_VIDEOS.poda;
+            if (lower.includes('cosecha')) return YOUTUBE_VIDEOS.cosecha;
+            if (lower.includes('trasplante')) return YOUTUBE_VIDEOS.trasplante;
+            if (lower.includes('abonar')) return YOUTUBE_VIDEOS.abonar;
+            if (lower.includes('plaga') || lower.includes('control')) return YOUTUBE_VIDEOS.plagas;
+            if (lower.includes('crecimiento')) return YOUTUBE_VIDEOS.crecimiento;
+            if (lower.includes('revitalizar')) return YOUTUBE_VIDEOS.revitalizar;
+            if (lower.includes('depil')) return YOUTUBE_VIDEOS.depilacion;
+            if (lower.includes('corte')) return YOUTUBE_VIDEOS.corte;
+            return 'https://www.youtube.com/results?search_query=jardineria+lunar';
+        }
+
+        // ============================================
+        // NOTIFICACIONES
+        // ============================================
+        function showNotification(title, message, type = 'info', duration = 3000) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-title ${type}">${title}</div>
+                <div class="notification-message">${message}</div>
+            `;
+            notification.onclick = () => notification.remove();
+            container.appendChild(notification);
+            setTimeout(() => notification.remove(), duration);
+        }
+
+        // ============================================
+        // MÚSICA
+        // ============================================
+        function initAudio() {
+            if (!audioInitialized) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    audioInitialized = true;
+                    return true;
+                } catch (e) { return false; }
+            }
+            return true;
+        }
+
+        function toggleMusic() {
+            if (!initAudio()) return;
+            if (isMusicPlaying) {
+                stopMusic();
+            } else {
+                startMusic();
+            }
+        }
+
+        function startMusic() {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            isMusicPlaying = true;
+            showNotification('🎵', 'Música ambiental activada', 'info', 2000);
+            playAmbientSound();
+            musicInterval = setInterval(() => { if (isMusicPlaying) playAmbientSound(); }, 2000);
+        }
+
+        function playAmbientSound() {
+            try {
+                if (!audioCtx || audioCtx.state !== 'running') return;
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+                oscillator.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                const notes = [200, 250, 300, 350, 400];
+                oscillator.type = 'sine';
+                oscillator.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+                filter.type = 'lowpass';
+                filter.frequency.value = 300 + Math.random() * 200;
+                gainNode.gain.value = 0.02 + Math.random() * 0.02;
+                oscillator.start();
+                setTimeout(() => { try { oscillator.stop(); } catch(e) {} }, 400 + Math.random() * 400);
+            } catch (e) {}
+        }
+
+        function stopMusic() {
+            isMusicPlaying = false;
+            if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+            showNotification('🎵', 'Música desactivada', 'info', 1500);
+        }
+
+        // ============================================
+        // TEMAS
+        // ============================================
+        function toggleTheme() {
+            const themes = ['dark', 'light', 'magic'];
+            let idx = themes.indexOf(currentTheme);
+            idx = (idx + 1) % themes.length;
+            currentTheme = themes[idx];
+            document.body.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('lunarTheme', currentTheme);
+            const names = { dark: '🌙 Oscuro', light: '☀️ Claro', magic: '✨ Mágico' };
+            showNotification('🎨', `Tema: ${names[currentTheme]}`, 'info');
+        }
+
+        // ============================================
+        // RENDERIZADO DEL CALENDARIO
+        // ============================================
+        function renderCalendar(month, year) {
+            const grid = document.getElementById('calendarGrid');
+            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            document.getElementById('monthYear').textContent = `${monthNames[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+
+            grid.innerHTML = '';
+
+            const weekDays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+            weekDays.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'calendar-header';
+                header.textContent = day;
+                grid.appendChild(header);
+            });
+
+            let startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+
+            for (let i = 0; i < startOffset; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-day empty';
+                grid.appendChild(empty);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month, day);
+                const phase = getMoonPhaseForDate(dateObj);
+                const activities = getActivitiesForDay(day, month, year);
+
+                const cell = document.createElement('div');
+                cell.className = 'calendar-day';
+                
+                if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    cell.classList.add('today');
+                }
+
+                const phaseEmoji = phase.emoji;
+
+                let activitiesHTML = '';
+                if (activities.length > 0) {
+                    const displayActivities = activities.slice(0, 3);
+                    activitiesHTML = displayActivities.map(a => {
+                        const cls = getActivityClass(a);
+                        return `<span class="activity-tag ${cls}">${a}</span>`;
+                    }).join('');
+                    if (activities.length > 3) {
+                        activitiesHTML += `<span class="activity-tag" style="font-size:0.45rem; color:#7070a0;">+${activities.length - 3}</span>`;
+                    }
+                }
+
+                cell.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    <div class="day-phase">${phaseEmoji}</div>
+                    <div class="day-activities">${activitiesHTML}</div>
+                `;
+
+                cell.onclick = () => showPopup(day, month, year, phase, activities);
+
+                grid.appendChild(cell);
+            }
+
+            renderCurrentPhase();
+        }
+
+        // ============================================
+        // FASE ACTUAL
+        // ============================================
+        function renderCurrentPhase() {
+            const now = new Date();
+            const phase = getMoonPhase(now);
+            const activities = getActivitiesForDay(now.getDate(), now.getMonth(), now.getFullYear());
+
+            document.getElementById('phaseEmoji').textContent = phase.emoji;
+            document.getElementById('phaseName').textContent = phase.name;
+            document.getElementById('phaseDate').textContent = `${now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} • Día ${phase.dayOfCycle} de 29.53`;
+
+            let rec = `📋 ${activities.slice(0, 3).join(' • ')}`;
+            if (activities.length === 0) rec = '🌱 Día sin actividades programadas';
+            document.getElementById('phaseRecommendation').textContent = rec;
+        }
+
+        // ============================================
+        // POPUP CENTRADO
+        // ============================================
+        function showPopup(day, month, year, phase, activities) {
+            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            
+            popupData = { day, month, year, phase, activities };
+            
+            document.getElementById('popupDate').textContent = `${day} de ${monthNames[month]} ${year}`;
+            document.getElementById('popupPhaseEmoji').textContent = phase.emoji;
+            document.getElementById('popupPhaseName').textContent = phase.name;
+
+            const container = document.getElementById('popupActivities');
+            if (activities.length === 0) {
+                container.innerHTML = '<span style="color:#7070a0; font-size:1.1rem;">No hay actividades programadas</span>';
+            } else {
+                container.innerHTML = activities.map(a => {
+                    const cls = getActivityClass(a);
+                    return `<span class="act-tag ${cls}">${a}</span>`;
+                }).join('');
+            }
+
+            // Configurar botón de YouTube
+            const youtubeBtn = document.getElementById('popupYoutubeBtn');
+            const searchTerms = activities.length > 0 ? activities[0] : 'jardineria lunar';
+            const searchQuery = encodeURIComponent(searchTerms + ' tutorial');
+            youtubeBtn.href = `https://www.youtube.com/results?search_query=${searchQuery}`;
+
+            // Configurar botón de WhatsApp
+            const whatsappBtn = document.getElementById('popupWhatsappBtn');
+            const dateStr = `${day} de ${monthNames[month]} ${year}`;
+            const activitiesStr = activities.join(', ');
+            const message = `🌙 *Calendario Lunar Agrícola*%0A📅 *${dateStr}*%0A🌙 *${phase.name}* ${phase.emoji}%0A📋 *Actividades:* ${activitiesStr || 'Sin actividades'}`;
+            whatsappBtn.href = `https://wa.me/?text=${message}`;
+
+            document.getElementById('popupOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePopup(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('popupOverlay').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function addCustomActivityFromPopup() {
+            if (!popupData) return;
+            const { day, month, year } = popupData;
+            const activity = prompt('📝 Ingresa la actividad para este día:');
+            if (activity && activity.trim()) {
+                const key = `${year}-${month}-${day}`;
+                if (!customActivities[key]) customActivities[key] = [];
+                customActivities[key].push(activity.trim());
+                localStorage.setItem('lunarCustomActivities', JSON.stringify(customActivities));
+                renderCalendar(currentMonth, currentYear);
+                showNotification('✅', `Actividad "${activity.trim()}" agregada`, 'success');
+                
+                // Actualizar popup
+                const phase = getMoonPhaseForDate(new Date(year, month, day));
+                const activities = getActivitiesForDay(day, month, year);
+                showPopup(day, month, year, phase, activities);
+            }
+        }
+
+        // ============================================
+        // EXPORTAR / IMPORTAR
+        // ============================================
+        function exportCalendar() {
+            const data = {
+                customActivities: customActivities,
+                date: new Date().toISOString(),
+                version: '2.0'
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `calendario_lunar_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showNotification('💾', 'Calendario exportado!', 'success');
+        }
+
+        function importCalendar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.customActivities) {
+                        customActivities = data.customActivities;
+                        localStorage.setItem('lunarCustomActivities', JSON.stringify(customActivities));
+                        renderCalendar(currentMonth, currentYear);
+                        showNotification('✅', 'Calendario importado!', 'success');
+                    }
+                } catch (error) {
+                    showNotification('❌', 'Error al importar', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ============================================
+        // NAVEGACIÓN
+        // ============================================
+        function goToday() {
+            const today = new Date();
+            currentMonth = today.getMonth();
+            currentYear = today.getFullYear();
+            renderCalendar(currentMonth, currentYear);
+            showNotification('📍', 'Volviendo al día de hoy', 'info');
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initStars();
+            document.body.setAttribute('data-theme', currentTheme);
+            
+            const today = new Date();
+            currentMonth = today.getMonth();
+            currentYear = today.getFullYear();
+            renderCalendar(currentMonth, currentYear);
+
+            document.getElementById('prevMonth').addEventListener('click', () => {
+                currentMonth--;
+                if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+                renderCalendar(currentMonth, currentYear);
+            });
+
+            document.getElementById('nextMonth').addEventListener('click', () => {
+                currentMonth++;
+                if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+                renderCalendar(currentMonth, currentYear);
+            });
+
+            setInterval(renderCurrentPhase, 300000);
+        });
+
+        // ============================================
+        // EXPORTAR FUNCIONES GLOBALES
+        // ============================================
+        window.toggleTheme = toggleTheme;
+        window.toggleMusic = toggleMusic;
+        window.goToday = goToday;
+        window.exportCalendar = exportCalendar;
+        window.importCalendar = importCalendar;
+        window.closePopup = closePopup;
+        window.addCustomActivityFromPopup = addCustomActivityFromPopup;
+        window.showNotification = showNotification;
+    </script>
+</body>
+</html>
