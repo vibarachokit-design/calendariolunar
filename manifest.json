@@ -1,0 +1,17 @@
+{
+  "name": "Luna Verde · Calendario Lunar Agrícola",
+  "short_name": "Luna Verde",
+  "description": "Calendario lunar agrícola: fases exactas y qué sembrar, podar y cosechar cada día.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d1c",
+  "theme_color": "#080d1c",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

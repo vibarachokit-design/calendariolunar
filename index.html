@@ -2,342 +2,494 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Calendario Lunar Agrícola</title>
-<meta name="description" content="Calendario lunar agrícola: fases exactas de la luna, iluminación y qué sembrar, podar o cosechar cada día. Hemisferio sur y norte.">
-<meta name="theme-color" content="#0b1020">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luna Verde · Calendario Lunar Agrícola</title>
+<meta name="description" content="Luna Verde: calendario lunar agrícola con fases exactas, qué sembrar, podar y cosechar cada día. Hemisferio sur y norte.">
+<meta name="theme-color" content="#080d1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Luna Verde">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" as="image" href="assets/moon.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b1020; --bg2:#121a33; --surface:rgba(22,30,58,.72); --surface-2:rgba(255,255,255,.04);
-  --border:rgba(255,255,255,.08); --text:#e8e9f3; --muted:#9aa3c7; --faint:#6b7399;
-  --accent:#f3dfa2; --accent-2:#e7b85c; --accent-ink:#1b1606;
-  --moon-lit:#f6ecd0; --moon-dark:#1d2444; --glow:rgba(246,236,208,.35);
-  --radius:18px; --shadow:0 10px 40px rgba(0,0,0,.35);
-  --c-siembra:#5fd38a; --c-raiz:#c99a5b; --c-poda:#ff7b7b; --c-cosecha:#f4c84f; --c-trasplante:#5aa9ff;
-  --c-abonar:#d3a37c; --c-plagas:#ff9f5a; --c-suelo:#a68cff; --c-semillas:#ffd88a; --c-pelo:#6fd6e8; --c-depil:#f59ad1; --c-nota:#ffffff;
+  --bg:#080d1c; --bg-2:#0e1630; --ink:#eef0f7; --muted:#9aa3c2; --faint:#646d8f;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  --glass-solid:rgba(20,28,52,.72);
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --gold:#f1cf86; --gold-2:#d9a74a; --gold-3:#a87a2a; --gold-ink:#24190a;
+  --gold-grad:linear-gradient(180deg,#f8dfa1 0%,#e6b65c 55%,#c99036 100%);
+  --green:#8fd694;
+  --r-lg:26px; --r-md:20px; --r-sm:14px;
+  --tab-h:74px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --c-siembra:#8fd694; --c-raiz:#e0a865; --c-poda:#ff8b8b; --c-cosecha:#f3c95b; --c-trasplante:#7db7ff;
+  --c-abonar:#d9ad85; --c-plagas:#ffab6b; --c-suelo:#b39cff; --c-semillas:#f6d68f; --c-pelo:#7fd9e8; --c-depil:#f3a3d3;
 }
-[data-theme="light"]{
-  --bg:#f5f1e6; --bg2:#ebe4d2; --surface:rgba(255,255,255,.85); --surface-2:rgba(30,30,60,.04);
-  --border:rgba(30,30,60,.1); --text:#1f2340; --muted:#5a6080; --faint:#8a8fa8;
-  --accent:#7a5a12; --accent-2:#b8862a; --accent-ink:#fff;
-  --moon-lit:#fffaf0; --moon-dark:#3a4065; --glow:rgba(184,134,42,.25);
-  --shadow:0 8px 30px rgba(60,50,20,.12);
-  --c-siembra:#1f9a54; --c-raiz:#93621f; --c-poda:#d64545; --c-cosecha:#b88700; --c-trasplante:#2a74d6;
-  --c-abonar:#9a6a40; --c-plagas:#d66b1f; --c-suelo:#6b4fd6; --c-semillas:#a8800a; --c-pelo:#178ea3; --c-depil:#c2408f; --c-nota:#1f2340;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:radial-gradient(1200px 700px at 80% -10%, var(--bg2), transparent 60%), var(--bg);
-  color:var(--text); min-height:100vh; line-height:1.45;
-  padding:clamp(12px,3vw,28px); padding-bottom:60px;
-  transition:background .4s,color .4s;
-}
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
-[data-theme="light"] #stars{opacity:0}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);overscroll-behavior-y:none}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100dvh;line-height:1.4;font-size:15px;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}
 .serif{font-family:Fraunces,Georgia,serif}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* ===== Header ===== */
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.brand h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.01em}
-.brand h1 span{color:var(--accent)}
-.brand p{color:var(--muted);font-size:.95rem;margin-top:2px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap}
-.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;transition:.2s;color:var(--text)}
-.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
-.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2)}
-.seg button{background:none;border:0;padding:8px 12px;font-size:.85rem;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+/* ===== Fondo ===== */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 600px at 50% -10%,#1b2650 0%,transparent 60%),radial-gradient(700px 500px at 100% 100%,#13203a 0%,transparent 60%),var(--bg)}
+#stars{position:absolute;inset:0;width:100%;height:100%}
 
-.card{background:var(--surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(16px,2.5vw,26px)}
-.card h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.15rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+/* ===== App ===== */
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;
+  padding:calc(var(--safe-t) + 12px) 16px calc(var(--tab-h) + var(--safe-b) + 28px)}
+.leaves{position:absolute;top:0;width:92px;height:196px;background:url(assets/hojas.webp) no-repeat top left/contain;pointer-events:none;z-index:0;opacity:.92;
+  -webkit-mask-image:linear-gradient(90deg,#000 45%,transparent),linear-gradient(180deg,#000 55%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 45%,transparent),linear-gradient(180deg,#000 55%,transparent);mask-composite:intersect}
+.leaves.l{left:max(-14px,calc(50% - 254px));top:-8px}
+.leaves.r{right:max(-10px,calc(50% - 250px));transform:scaleX(-1);opacity:.45;height:130px;width:62px;top:40px}
+@media (min-width:600px){.leaves{width:120px;height:255px}.leaves.r{width:86px;height:180px}}
+
+.appbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 0 10px;position:relative;z-index:3}
+.brand{text-align:center}
+.brand h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.55rem;letter-spacing:.01em;line-height:1.05;
+  background:linear-gradient(180deg,#fff3d1,#e9bd66);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1 em{font-style:normal;background:linear-gradient(180deg,#c8f0b7,#7cc98a);-webkit-background-clip:text;background-clip:text}
+.brand p{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+.view{display:none;animation:in .35s ease}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+/* ===== Vidrio ===== */
+.glass{background:var(--glass),var(--glass-solid);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px}
+.sec-title h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.12rem}
+.sec-title small{color:var(--muted);font-size:.78rem}
+.gold-line{height:1px;background:linear-gradient(90deg,transparent,rgba(241,207,134,.55),transparent);margin:0 18px}
+
+/* Segmentado dorado */
+.seg{display:flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);gap:4px}
+.seg button{flex:1;padding:9px 14px;border-radius:999px;color:var(--muted);font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center;gap:6px;transition:.25s}
+.seg button[aria-pressed="true"]{background:var(--gold-grad);color:var(--gold-ink);box-shadow:0 0 18px rgba(233,182,92,.45),inset 0 1px 0 rgba(255,255,255,.5)}
 
 /* ===== Hero ===== */
-.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,4vw,40px);align-items:center;margin-bottom:20px}
-.hero-moon{width:clamp(130px,22vw,190px);aspect-ratio:1;filter:drop-shadow(0 0 40px var(--glow))}
-.hero-moon svg{width:100%;height:100%}
-.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:var(--faint);font-weight:600}
-.hero h2{font-family:Fraunces,Georgia,serif;font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:600;margin:4px 0 2px;line-height:1.1}
-.hero .sub{color:var(--muted);font-size:.95rem}
-.stats{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0}
-.stat b{display:block;font-size:1.35rem;font-weight:700;color:var(--accent)}
-.stat span{font-size:.75rem;color:var(--muted)}
-.today-acts{display:flex;flex-wrap:wrap;gap:6px}
-.next-phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-.np{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.2s;text-align:left}
-.np:hover{border-color:var(--accent)}
-.np svg{width:30px;height:30px;flex:none}
-.np b{display:block;font-size:.82rem}
-.np small{color:var(--muted);font-size:.74rem;display:block}
-.np em{font-style:normal;color:var(--accent);font-size:.72rem;font-weight:600}
+.hero{position:relative;text-align:center;padding-top:4px}
+.orbit{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:0 auto}
+.orbit > svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orbit .moon{position:absolute;inset:13%;filter:drop-shadow(0 0 34px rgba(246,222,160,.28))}
+.moon svg{width:100%;height:100%;display:block}
+.horizon{position:relative;height:56px;margin:-46px -16px 0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.horizon svg{width:100%;height:100%}
+.hero h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.7rem,8vw,2.15rem);line-height:1.1;margin-top:4px}
+.hero .when{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.hero .desc{color:var(--muted);font-size:.9rem;max-width:34ch;margin:6px auto 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{padding:12px 6px;border-radius:var(--r-md);text-align:center}
+.stat b{display:block;font-size:1.15rem;color:var(--gold);font-weight:700}
+.stat span{font-size:.7rem;color:var(--muted)}
 
-/* ===== Chips ===== */
-.chip{--c:var(--accent);display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.8rem;font-weight:500;
-  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);color:var(--c)}
-[data-theme="light"] .chip{background:color-mix(in srgb,var(--c) 10%,transparent)}
-a.chip{text-decoration:none}
-a.chip:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
+/* Tira de fases */
+.strip{display:flex;align-items:center;gap:4px;padding:8px;border-radius:999px;margin-top:16px}
+.strip .arr{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none}
+.strip .arr:hover{color:var(--gold)}
+.strip .days{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center}
+.sd{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.66rem;color:var(--faint);padding:2px 0}
+.sd .moon{width:34px;height:34px;transition:.25s}
+.sd.sel{color:var(--gold);font-weight:700}
+.sd.sel .moon{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(241,207,134,.55)}
 
-/* ===== Layout ===== */
-.layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
-.side{display:flex;flex-direction:column;gap:20px}
+/* Tareas */
+.tasks{display:flex;flex-direction:column;gap:10px}
+.task{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--r-md);text-align:left;width:100%}
+.thumb{width:62px;height:62px;border-radius:18px;flex:none;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,rgba(241,207,134,.22),rgba(255,255,255,.03));border:1px solid var(--line);color:var(--gold)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb svg.i{width:28px;height:28px}
+.task .tx{flex:1;min-width:0}
+.task b{display:block;font-size:.95rem;font-weight:600}
+.task small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:5px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--gold-grad)}
+.check{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.5px solid var(--line-2);color:var(--faint);transition:.25s}
+.check.on{background:var(--gold-grad);color:var(--gold-ink);border-color:transparent;box-shadow:0 0 16px rgba(233,182,92,.5)}
+.check svg.i{width:20px;height:20px;stroke-width:2.2}
 
-/* ===== Filtros ===== */
-.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.filters .lbl{font-size:.8rem;color:var(--muted);align-self:center;margin-right:4px}
-.fchip{border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:5px 11px;font-size:.78rem;color:var(--muted);transition:.2s}
-.fchip:hover{color:var(--text)}
-.fchip[aria-pressed="true"]{--c:var(--accent);color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:600}
+/* Próximas fases */
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.np{flex:0 0 auto;width:132px;scroll-snap-align:start;padding:12px;border-radius:var(--r-md);text-align:left}
+.np .moon{width:40px;height:40px;margin-bottom:8px}
+.np b{display:block;font-size:.88rem}
+.np small{display:block;color:var(--muted);font-size:.72rem}
+.np em{font-style:normal;color:var(--gold);font-size:.72rem;font-weight:600;display:block;margin-top:4px}
+
+/* ===== Cultivos ===== */
+.banner{position:relative;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:2.4;border:1px solid var(--line)}
+.banner img{width:100%;height:100%;object-fit:cover}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(8,13,28,.9))}
+.banner div{position:absolute;left:16px;right:16px;bottom:12px;z-index:1}
+.banner b{font-family:Fraunces,Georgia,serif;font-size:1.3rem;font-weight:600;text-transform:none}
+.banner small{display:block;color:#d6dbea;font-size:.78rem}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{aspect-ratio:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;position:relative;overflow:hidden;color:var(--gold);transition:.25s}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.tile span{position:relative;z-index:1;font-size:.66rem;font-weight:600;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.tile.has-img span{margin-top:auto}
+.tile svg.i{width:30px;height:30px}
+.tile[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(241,207,134,.35)}
+.best{padding:6px 14px}
+.best-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.best-row:last-child{border-bottom:0}
+.best-row .moon{width:34px;height:34px;flex:none}
+.best-row div{flex:1}
+.best-row b{display:block;font-size:.92rem}
+.best-row small{color:var(--muted);font-size:.76rem}
+.best-row .pill{font-size:.7rem;color:var(--gold);border:1px solid rgba(241,207,134,.35);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.crops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.crop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:var(--r-md);text-align:center;font-size:.78rem}
+.crop .thumb{width:54px;height:54px;border-radius:50%;font-size:1.6rem}
+.hint{color:var(--faint);font-size:.74rem;margin:10px 4px 0}
 
 /* ===== Calendario ===== */
-.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
-.cal-nav h3{font-family:Fraunces,Georgia,serif;font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600;text-transform:capitalize}
-.cal-nav .arrows{display:flex;gap:6px}
-.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);display:grid;place-items:center;font-size:1rem;transition:.2s;color:var(--text)}
-.icon-btn:hover{border-color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.dow{text-align:center;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600;padding:4px 0}
-.day{position:relative;min-height:104px;border-radius:14px;padding:7px;background:var(--surface-2);border:1px solid transparent;
-  display:flex;flex-direction:column;gap:3px;text-align:left;transition:transform .15s,border-color .2s,background .2s,opacity .2s;color:var(--text)}
-.day:hover{border-color:color-mix(in srgb,var(--accent) 50%,transparent);transform:translateY(-2px)}
-.day.blank{background:none;pointer-events:none}
-.day .num{font-weight:700;font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
-.day .num small{font-weight:500;font-size:.66rem;color:var(--faint)}
-.day .m{width:26px;height:26px}
-.day .ev{font-size:.64rem;font-weight:700;color:var(--accent);line-height:1.15}
-.day .tags{display:flex;flex-direction:column;gap:2px;margin-top:auto}
-.day .tag{font-size:.62rem;padding:1px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.day .dots{display:none;gap:3px;flex-wrap:wrap;margin-top:auto}
-.day .dot{width:6px;height:6px;border-radius:50%;background:var(--c)}
-.day.today{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
-.day.today .num>span{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 6px}
-.day.event{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
-.day.has-note::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--c-nota);box-shadow:0 0 0 2px var(--bg)}
-.grid.filtering .day:not(.blank):not(.match){opacity:.28}
-.grid.filtering .day.match{border-color:var(--fc);background:color-mix(in srgb,var(--fc) 12%,transparent)}
-.cal-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:.78rem;color:var(--faint)}
+.cal{padding:14px 12px 12px}
+.cal-head{display:flex;align-items:center;gap:6px;padding:0 4px 12px}
+.cal-head h3{flex:1;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.25rem;text-align:center;text-transform:capitalize}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--gold);border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.ib:hover{border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px}
+.dow{text-align:center;font-size:.64rem;letter-spacing:.1em;color:var(--faint);font-weight:600;padding:6px 0}
+.dc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:14px;position:relative}
+.dc .n{width:min(40px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.85rem;font-weight:600;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.06);color:#cfd4e6;transition:.2s}
+.dc .moon{width:14px;height:14px}
+.dc.blank{visibility:hidden}
+.dc.today .n{border:1.5px solid var(--gold);color:var(--gold)}
+.dc.event .n{box-shadow:inset 0 0 0 1px rgba(241,207,134,.4)}
+.dc.sel .n{background:var(--gold-grad);color:var(--gold-ink);border-color:transparent;box-shadow:0 0 0 3px rgba(241,207,134,.18),0 0 22px rgba(241,207,134,.6)}
+.dc.note::after{content:"";position:absolute;top:2px;right:calc(50% - 22px);width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--bg-2)}
+.grid.filtering .dc:not(.match):not(.blank) .n{opacity:.3}
+.grid.filtering .dc.match .n{border-color:var(--fc);box-shadow:0 0 0 1px var(--fc),0 0 12px color-mix(in srgb,var(--fc) 50%,transparent)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.fchip{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:.78rem;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.fchip svg.i{width:16px;height:16px;color:var(--c)}
+.fchip[aria-pressed="true"]{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.cycle{padding:16px 14px}
+.cycle .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;position:relative}
+.cycle .row::before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;height:1px;background:linear-gradient(90deg,rgba(241,207,134,.2),rgba(241,207,134,.7),rgba(241,207,134,.2))}
+.cycle .ph{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.cycle .moon{width:42px;height:42px;background:var(--bg-2);border-radius:50%}
+.cycle b{font-size:.74rem}
+.cycle small{font-size:.68rem;color:var(--muted)}
+.cycle .ph.cur b{color:var(--gold)}
+.cycle .ph.cur .moon{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(241,207,134,.5)}
+.selcard{display:flex;gap:14px;align-items:center;padding:14px;margin-top:12px;border-radius:var(--r-md);width:100%;text-align:left}
+.selcard .moon{width:56px;height:56px;flex:none}
+.selcard div{flex:1;min-width:0}
+.selcard b{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.05rem}
+.selcard small{color:var(--muted);font-size:.78rem;display:block}
+.selcard .ic{display:flex;gap:6px;margin-top:6px;color:var(--gold)}
+.selcard .ic svg.i{width:18px;height:18px}
+.selcard .go{color:var(--gold)}
 
-/* ===== Side ===== */
-.periods{display:flex;flex-direction:column;gap:12px}
-.period{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
-.period svg{width:34px;height:34px}
-.period b{font-size:.88rem;display:block}
-.period p{font-size:.78rem;color:var(--muted)}
-.sow-list{display:flex;flex-wrap:wrap;gap:6px}
-.note{font-size:.75rem;color:var(--faint);margin-top:10px}
+/* ===== Ajustes ===== */
+.list{display:flex;flex-direction:column;gap:10px}
+.row-btn{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:999px;width:100%;text-align:left;color:var(--ink)}
+.row-btn > svg.i:first-child{color:var(--gold)}
+.row-btn span{flex:1;font-size:.92rem}
+.row-btn small{color:var(--muted);font-size:.76rem;display:block}
+.row-btn .chev{color:var(--faint)}
+.row-col{border-radius:var(--r-lg);flex-wrap:wrap}
+.toggle{width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.1);position:relative;transition:.25s;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cfd4e6;transition:.25s}
+.toggle.on{background:var(--gold-grad);box-shadow:0 0 14px rgba(233,182,92,.45)}
+.toggle.on::after{left:25px;background:#fff8e6}
+.about{padding:18px;font-size:.84rem;color:var(--muted);line-height:1.55}
+.about b{color:var(--ink)}
 
-/* ===== Dialog ===== */
-dialog{border:none;padding:0;background:transparent;color:var(--text);max-width:min(560px,94vw);width:100%;margin:auto}
-dialog::backdrop{background:rgba(5,8,20,.6);backdrop-filter:blur(6px)}
-dialog[open] .sheet{animation:pop .25s ease}
-@keyframes pop{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
-.sheet{background:linear-gradient(160deg,var(--bg2),var(--bg));border:1px solid var(--border);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.5);
-  padding:22px;max-height:90vh;overflow:auto}
-.sheet-head{display:flex;gap:16px;align-items:center}
-.sheet-head svg{width:84px;height:84px;flex:none;filter:drop-shadow(0 0 20px var(--glow))}
-.sheet-head h3{font-family:Fraunces,Georgia,serif;font-size:1.5rem;font-weight:600;line-height:1.15}
-.sheet-head h3::first-letter{text-transform:uppercase}
-.sheet-head p{color:var(--muted);font-size:.88rem}
-.sheet-head .x{margin-left:auto;align-self:flex-start}
-.sheet-nav{display:flex;gap:6px}
-.sec{margin-top:18px}
-.sec h4{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);margin-bottom:8px;font-weight:600}
-.acts{display:flex;flex-direction:column;gap:6px}
-.act{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);text-decoration:none;color:var(--text);transition:.2s}
-.act:hover{border-color:var(--c)}
-.act i{font-style:normal;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);flex:none}
+/* ===== Barra inferior ===== */
+.tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));
+  width:min(448px,calc(100% - 24px));height:var(--tab-h);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;
+  padding:0 8px;border-radius:999px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;margin:0 4px;border-radius:999px;color:#c7cde2;font-size:.64rem;font-weight:500;transition:.25s}
+.tab svg.i{width:24px;height:24px}
+.tab[aria-current="page"]{background:var(--gold-grad);color:var(--gold-ink);box-shadow:0 0 22px rgba(233,182,92,.55),inset 0 1px 0 rgba(255,255,255,.55);font-weight:700}
+
+/* ===== Hoja inferior (detalle del día) ===== */
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:480px;max-height:92dvh;border:0;padding:0;background:transparent;color:var(--ink);overflow:visible}
+dialog.sheet::backdrop{background:rgba(3,6,16,.62);backdrop-filter:blur(4px)}
+dialog.sheet[open] .panel{animation:up .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.panel{border-radius:30px 30px 0 0;padding:10px 16px calc(18px + var(--safe-b));max-height:92dvh;overflow:auto;
+  background:linear-gradient(180deg,#17213f,#0b1124);border:1px solid var(--line-2);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+.handle{width:54px;height:4px;border-radius:4px;background:var(--gold-grad);margin:2px auto 14px;opacity:.9}
+.sh-head{display:flex;align-items:center;gap:14px}
+.sh-head .moon{width:78px;height:78px;flex:none;filter:drop-shadow(0 0 18px rgba(246,222,160,.3))}
+.sh-head div{flex:1;min-width:0}
+.sh-head h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.35rem;line-height:1.15}
+.sh-head h3::first-letter{text-transform:uppercase}
+.sh-head p{color:var(--muted);font-size:.82rem}
+.sh-nav{display:flex;gap:6px}
+.sh-sec{margin-top:16px}
+.sh-sec h4{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin:0 4px 8px;font-weight:600}
+.acts{display:flex;flex-direction:column;gap:8px}
+.act{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:999px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.act > svg.i:first-child{color:var(--c)}
 .act span{flex:1;font-size:.9rem}
-.act small{color:var(--muted);font-size:.72rem;display:block}
-.act .yt{flex:none;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.act small{color:var(--faint);font-size:.7rem;display:flex;align-items:center;gap:2px}
+.act small svg.i{width:16px;height:16px}
 .notes{display:flex;flex-direction:column;gap:6px}
-.note-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-size:.9rem}
+.note-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(143,214,148,.08);border:1px solid rgba(143,214,148,.2);font-size:.88rem}
 .note-item span{flex:1;word-break:break-word}
-.note-item button{background:none;border:0;color:var(--faint);font-size:1rem;padding:2px 6px;border-radius:6px}
-.note-item button:hover{color:var(--c-poda)}
+.note-item button{color:var(--faint);padding:4px}
 .add-note{display:flex;gap:8px;margin-top:8px}
-.add-note input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;font-size:.9rem}
-.add-note input:focus{outline:none;border-color:var(--accent)}
-.btn-primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:10px 14px;font-weight:600;font-size:.88rem}
-.share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
-.share a,.share button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;font-weight:600;font-size:.88rem;text-decoration:none;border:0}
-.wa{background:#25d366;color:#06281a}
-.cp{background:var(--surface-2);border:1px solid var(--border)!important;color:var(--text)}
+.add-note input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:12px 16px;color:var(--ink);font:inherit;font-size:16px}
+.add-note input:focus{outline:none;border-color:var(--gold)}
+.add-note button{width:46px;height:46px;border-radius:50%;background:var(--gold-grad);color:var(--gold-ink);display:grid;place-items:center;flex:none}
+.btn-gold{width:100%;margin-top:16px;padding:15px;border-radius:999px;background:var(--gold-grad);color:var(--gold-ink);font-weight:700;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 0 26px rgba(233,182,92,.4),inset 0 1px 0 rgba(255,255,255,.6);text-decoration:none}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn-ghost{padding:12px;border-radius:999px;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.85rem;font-weight:600;color:var(--ink)}
+.btn-ghost svg.i{width:18px;height:18px;color:var(--gold)}
 
-/* ===== Toast ===== */
-#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-.toast{background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.88rem;font-weight:500;box-shadow:var(--shadow);animation:toast .3s ease}
-@keyframes toast{from{transform:translateY(10px);opacity:0}}
+/* Toast */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + var(--safe-b) + 22px);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:rgba(250,236,200,.96);color:#2a1e08;padding:10px 18px;border-radius:999px;font-size:.85rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:in .3s ease}
 
-footer{text-align:center;color:var(--faint);font-size:.78rem;margin-top:28px}
-
-/* ===== Responsive ===== */
-@media (max-width:960px){
-  .layout{grid-template-columns:1fr}
-  .side{display:grid;grid-template-columns:1fr 1fr}
+/* Pantallas grandes: la app se presenta como un teléfono centrado */
+@media (min-width:760px){
+  .app{padding-top:28px}
 }
-@media (max-width:720px){
-  .hero{grid-template-columns:1fr;text-align:center;justify-items:center}
-  .stats,.today-acts{justify-content:center}
-  .next-phases{grid-template-columns:repeat(2,1fr);width:100%}
-  .side{grid-template-columns:1fr}
-  .grid{gap:4px}
-  .day{min-height:68px;padding:5px;border-radius:10px}
-  .day .tags{display:none}
-  .day .dots{display:flex}
-  .day .m{width:20px;height:20px}
-  .day .num{font-size:.82rem}
-  .day .num small{display:none}
-  .day .ev{font-size:.55rem}
-  .day.has-note::after{top:6px;right:6px;width:6px;height:6px}
-  .top{justify-content:center;text-align:center}
-  .toolbar{justify-content:center}
-  .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:0 16px 4px;scrollbar-width:none}
-  .filters::-webkit-scrollbar{display:none}
-  .fchip,.filters .lbl{flex:none}
+@media (max-width:360px){
+  body{font-size:14px}
+  .tiles{gap:8px}
+  .stat b{font-size:1rem}
+  .np{width:120px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{
-  body{background:#fff;color:#000;padding:0}
-  #stars,.toolbar,.filters,.side,.hero,.cal-nav .arrows,footer{display:none!important}
-  .card{box-shadow:none;border:0;background:none}
-  .layout{display:block}
-  .day{border:1px solid #ccc;min-height:90px}
-}
 </style>
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
+<div class="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
+<div class="leaves l" aria-hidden="true"></div>
+<div class="leaves r" aria-hidden="true"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 
-<div class="wrap">
-  <header class="top">
+<div class="app">
+  <header class="appbar">
     <div class="brand">
-      <h1>Calendario Lunar <span>Agrícola</span></h1>
-      <p>Siembra, poda y cosecha al ritmo de la luna</p>
-    </div>
-    <div class="toolbar">
-      <div class="seg" role="group" aria-label="Hemisferio">
-        <button id="hemiS" type="button" title="Hemisferio sur">Sur</button>
-        <button id="hemiN" type="button" title="Hemisferio norte">Norte</button>
-      </div>
-      <button class="btn" id="themeBtn" type="button" aria-label="Cambiar tema">🌓</button>
-      <button class="btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Música ambiental">🎵</button>
-      <button class="btn" id="icsBtn" type="button" title="Agregar fases a Google Calendar, Apple o Outlook">📅 Fases .ics</button>
-      <button class="btn" id="exportBtn" type="button" title="Respaldar mis notas">💾</button>
-      <button class="btn" id="importBtn" type="button" title="Restaurar notas">📂</button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <h1>Luna <em>Verde</em></h1>
+      <p>Calendario Lunar Agrícola</p>
     </div>
   </header>
 
-  <!-- HOY -->
-  <section class="card hero" aria-labelledby="todayTitle">
-    <div class="hero-moon" id="heroMoon"></div>
-    <div>
-      <div class="eyebrow" id="todayDate">Hoy</div>
-      <h2 id="todayTitle">—</h2>
-      <div class="sub" id="todaySub"></div>
-      <div class="stats">
-        <div class="stat"><b id="stIllum">—</b><span>iluminada</span></div>
-        <div class="stat"><b id="stAge">—</b><span>días de lunación</span></div>
-        <div class="stat"><b id="stNext">—</b><span id="stNextLbl">próxima fase</span></div>
+  <!-- ================= INICIO ================= -->
+  <main>
+  <section class="view" id="v-inicio" aria-label="Inicio">
+    <div class="hero" id="hero">
+      <div class="orbit">
+        <svg class="ring" viewBox="0 0 300 300" id="ring" aria-hidden="true"></svg>
+        <div class="moon" id="heroMoon"></div>
       </div>
-      <div class="today-acts" id="todayActs"></div>
-      <div class="next-phases" id="nextPhases"></div>
+      <div class="horizon" aria-hidden="true">
+        <svg viewBox="0 0 480 60" preserveAspectRatio="none">
+          <defs><radialGradient id="hg" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#f1cf86" stop-opacity=".35"/><stop offset="1" stop-color="#f1cf86" stop-opacity="0"/></radialGradient></defs>
+          <rect width="480" height="60" fill="url(#hg)"/>
+          <path d="M0 44 L40 30 L70 38 L110 18 L150 34 L190 26 L230 40 L270 22 L300 30 L340 14 L380 32 L420 26 L480 40 V60 H0Z" fill="#141b33"/>
+          <path d="M0 52 L60 42 L120 50 L180 40 L250 50 L320 42 L390 52 L480 46 V60 H0Z" fill="#0b1124"/>
+        </svg>
+      </div>
+      <div class="when" id="heroWhen">Hoy</div>
+      <h2 id="heroTitle">—</h2>
+      <p class="desc" id="heroDesc"></p>
     </div>
+
+    <div class="stats">
+      <div class="stat glass"><b id="stIllum">—</b><span>iluminada</span></div>
+      <div class="stat glass"><b id="stAge">—</b><span>días de lunación</span></div>
+      <div class="stat glass"><b id="stNext">—</b><span id="stNextLbl">próxima fase</span></div>
+    </div>
+
+    <div class="strip glass" aria-label="Elegir día">
+      <button class="arr" id="stripPrev" type="button" aria-label="Día anterior"></button>
+      <div class="days" id="stripDays"></div>
+      <button class="arr" id="stripNext" type="button" aria-label="Día siguiente"></button>
+    </div>
+
+    <div class="sec-title"><h2 id="tasksTitle">Tareas de hoy</h2><small id="tasksCount"></small></div>
+    <div class="tasks" id="tasks"></div>
+
+    <div class="sec-title"><h2>Próximas fases</h2><small>toca para ver</small></div>
+    <div class="hscroll" id="nextPhases"></div>
   </section>
 
-  <div class="layout">
-    <!-- CALENDARIO -->
-    <section class="card" aria-label="Calendario">
-      <div class="cal-nav">
+  <!-- ================= CULTIVOS ================= -->
+  <section class="view" id="v-cultivos" aria-label="Cultivos">
+    <div class="banner">
+      <img src="assets/huerto.webp" alt="" loading="lazy">
+      <div><b id="sowTitle">Qué sembrar</b><small id="sowSub"></small></div>
+    </div>
+
+    <div class="sec-title"><h2>¿Qué quieres hacer?</h2><small>mejores días</small></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="sec-title"><h2 id="bestTitle">Mejores días</h2></div>
+    <div class="best glass" id="best"></div>
+
+    <div class="sec-title"><h2 id="cropsTitle">Para sembrar este mes</h2></div>
+    <div class="crops" id="crops"></div>
+    <p class="hint" id="cropsHint"></p>
+  </section>
+
+  <!-- ================= CALENDARIO ================= -->
+  <section class="view" id="v-calendario" aria-label="Calendario">
+    <div class="chips" id="filters" role="group" aria-label="Resaltar días para"></div>
+    <div class="cal glass">
+      <div class="cal-head">
+        <button class="ib" id="prev" type="button" aria-label="Mes anterior"></button>
         <h3 id="monthTitle">—</h3>
-        <div class="arrows">
-          <button class="icon-btn" id="prev" type="button" aria-label="Mes anterior">‹</button>
-          <button class="btn" id="todayBtn" type="button">Hoy</button>
-          <button class="icon-btn" id="next" type="button" aria-label="Mes siguiente">›</button>
+        <button class="ib" id="next" type="button" aria-label="Mes siguiente"></button>
+      </div>
+      <div class="gold-line" style="margin-bottom:8px"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <button class="selcard glass" id="selCard" type="button"></button>
+    <div class="sec-title"><h2>Fases de este mes</h2><small id="tzInfo"></small></div>
+    <div class="cycle glass"><div class="row" id="cycle"></div></div>
+  </section>
+
+  <!-- ================= AJUSTES ================= -->
+  <section class="view" id="v-ajustes" aria-label="Ajustes">
+    <div class="sec-title" style="margin-top:6px"><h2>Ajustes</h2></div>
+    <div class="list">
+      <div class="row-btn glass row-col">
+        <svg class="i" viewBox="0 0 24 24" data-i="globe"></svg>
+        <span>Hemisferio<small>Cambia cómo se ve la luna y las estaciones</small></span>
+        <div class="seg" style="width:100%;margin-top:4px">
+          <button type="button" id="hemiS">Sur</button>
+          <button type="button" id="hemiN">Norte</button>
         </div>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Resaltar días para"></div>
-      <div class="grid" id="grid"></div>
-      <div class="cal-foot">
-        <span>Toca un día para ver detalles y agregar notas · ← → cambian de mes</span>
-        <span id="tzInfo"></span>
-      </div>
-    </section>
-
-    <aside class="side">
-      <section class="card">
-        <h2>🌗 Las cuatro lunas</h2>
-        <div class="periods" id="periods"></div>
-      </section>
-      <section class="card">
-        <h2 id="sowTitle">🌱 Qué sembrar</h2>
-        <div class="sow-list" id="sowList"></div>
-        <p class="note" id="sowNote"></p>
-      </section>
-    </aside>
-  </div>
-
-  <footer>
-    Fases calculadas astronómicamente (algoritmo de Meeus) en tu zona horaria. Las recomendaciones siguen la tradición agrícola lunar.
-  </footer>
+      <button class="row-btn glass" id="musicBtn" type="button">
+        <svg class="i" viewBox="0 0 24 24" data-i="music"></svg>
+        <span>Música ambiental<small>Sonido suave mientras planificas</small></span>
+        <i class="toggle" id="musicTgl"></i>
+      </button>
+      <button class="row-btn glass" id="icsBtn" type="button">
+        <svg class="i" viewBox="0 0 24 24" data-i="calendar"></svg>
+        <span>Fases en mi calendario<small>Google, Apple u Outlook (.ics, 12 meses)</small></span>
+        <svg class="i chev" viewBox="0 0 24 24" data-i="chevR"></svg>
+      </button>
+      <button class="row-btn glass" id="exportBtn" type="button">
+        <svg class="i" viewBox="0 0 24 24" data-i="download"></svg>
+        <span>Respaldar mis notas<small>Descarga un archivo con tus notas y tareas</small></span>
+        <svg class="i chev" viewBox="0 0 24 24" data-i="chevR"></svg>
+      </button>
+      <button class="row-btn glass" id="importBtn" type="button">
+        <svg class="i" viewBox="0 0 24 24" data-i="upload"></svg>
+        <span>Restaurar respaldo<small>Recupera notas desde un archivo</small></span>
+        <svg class="i chev" viewBox="0 0 24 24" data-i="chevR"></svg>
+      </button>
+      <button class="row-btn glass" id="installBtn" type="button" hidden>
+        <svg class="i" viewBox="0 0 24 24" data-i="phone"></svg>
+        <span>Instalar en mi celular<small>Úsala como app, incluso sin conexión</small></span>
+        <svg class="i chev" viewBox="0 0 24 24" data-i="chevR"></svg>
+      </button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="about glass" style="margin-top:14px">
+      <b>Luna Verde</b> calcula las fases con el algoritmo astronómico de Meeus, en la hora de tu teléfono. Las recomendaciones siguen la tradición agrícola lunar: úsalas como guía junto con el clima de tu zona.
+      <br><br>📲 <b>Para tenerla como app:</b> en iPhone toca Compartir → “Agregar a inicio”; en Android, menú ⋮ → “Instalar app”.
+    </div>
+  </section>
+  </main>
 </div>
 
-<!-- DETALLE DEL DÍA -->
-<dialog id="dlg" aria-labelledby="dlgTitle">
-  <div class="sheet">
-    <div class="sheet-head">
-      <div id="dlgMoon"></div>
-      <div>
-        <h3 id="dlgTitle">—</h3>
-        <p id="dlgSub"></p>
-      </div>
-      <button class="icon-btn x" type="button" id="dlgClose" aria-label="Cerrar">✕</button>
+<nav class="tabbar glass" aria-label="Secciones">
+  <button class="tab" data-v="inicio" type="button"><svg class="i" viewBox="0 0 24 24" data-i="home"></svg>Inicio</button>
+  <button class="tab" data-v="cultivos" type="button"><svg class="i" viewBox="0 0 24 24" data-i="sprout"></svg>Cultivos</button>
+  <button class="tab" data-v="calendario" type="button"><svg class="i" viewBox="0 0 24 24" data-i="calendar"></svg>Calendario</button>
+  <button class="tab" data-v="ajustes" type="button"><svg class="i" viewBox="0 0 24 24" data-i="user"></svg>Ajustes</button>
+</nav>
+
+<!-- ================= DETALLE DEL DÍA ================= -->
+<dialog class="sheet" id="dlg" aria-labelledby="dlgTitle">
+  <div class="panel">
+    <div class="handle"></div>
+    <div class="sh-head">
+      <div class="moon" id="dlgMoon"></div>
+      <div><h3 id="dlgTitle">—</h3><p id="dlgSub"></p></div>
     </div>
-    <div class="sec">
-      <h4>Recomendado para este día</h4>
-      <div class="acts" id="dlgActs"></div>
+    <div class="sh-nav" style="margin-top:12px">
+      <button class="btn-ghost" style="flex:1" id="dlgPrev" type="button"><svg class="i" viewBox="0 0 24 24" data-i="chevL"></svg>Anterior</button>
+      <button class="btn-ghost" style="flex:1" id="dlgNext" type="button">Siguiente<svg class="i" viewBox="0 0 24 24" data-i="chevR"></svg></button>
+      <button class="ib" id="dlgClose" type="button" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" data-i="x"></svg></button>
     </div>
-    <div class="sec">
+    <div class="sh-sec"><h4>Recomendado</h4><div class="acts" id="dlgActs"></div></div>
+    <div class="sh-sec">
       <h4>Mis notas</h4>
       <div class="notes" id="dlgNotes"></div>
       <form class="add-note" id="noteForm">
-        <input id="noteInput" type="text" maxlength="120" placeholder="Ej: sembré zanahorias en el bancal 2" aria-label="Nueva nota" autocomplete="off">
-        <button class="btn-primary" type="submit">Agregar</button>
+        <input id="noteInput" type="text" maxlength="120" placeholder="Ej: sembré zanahorias en el bancal 2" aria-label="Nueva nota" autocomplete="off" enterkeyhint="done">
+        <button type="submit" aria-label="Agregar nota"><svg class="i" viewBox="0 0 24 24" data-i="plus"></svg></button>
       </form>
     </div>
-    <div class="share">
-      <a class="wa" id="dlgWa" target="_blank" rel="noopener">💬 WhatsApp</a>
-      <button class="cp" id="dlgCopy" type="button">🔗 Copiar</button>
-    </div>
-    <div class="sheet-nav" style="justify-content:space-between;margin-top:14px">
-      <button class="btn" type="button" id="dlgPrev">‹ Día anterior</button>
-      <button class="btn" type="button" id="dlgNext">Día siguiente ›</button>
+    <a class="btn-gold" id="dlgWa" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" data-i="msg"></svg>Compartir por WhatsApp</a>
+    <div class="btn-row">
+      <button class="btn-ghost" id="dlgCopy" type="button"><svg class="i" viewBox="0 0 24 24" data-i="copy"></svg>Copiar</button>
+      <button class="btn-ghost" id="dlgRemind" type="button"><svg class="i" viewBox="0 0 24 24" data-i="bell"></svg>Recordatorio</button>
     </div>
   </div>
 </dialog>
 
 <script>
 /* =========================================================
+   ÍCONOS (línea dorada)
+   ========================================================= */
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  sprout:'<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  scissors:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  carrot:'<path d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7z"/><path d="M8.64 14l-2.05-2.04M15.34 15l-2.46-2.46"/><path d="M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9z"/><path d="M15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z"/>',
+  basket:'<path d="m15 11-1 9M19 11l-4-7M2 11h20M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4M4.5 15.5h15M5 11l4-7M9 11l1 9"/>',
+  bug:'<path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/>',
+  shovel:'<path d="M2 22v-5l5-5 5 5-5 5z"/><path d="M9.5 14.5 16 8M17 2l5 5-.5.5a3.53 3.53 0 0 1-5 0 3.53 3.53 0 0 1 0-5L17 2"/>',
+  can:'<path d="M4 9h11v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M15 11l5-4v3l-5 5M4 12H2.5a1.5 1.5 0 0 1 0-3M7 9V6a2.5 2.5 0 0 1 5 0v3"/><path d="M21 14v.01M22 16.5v.01M20 17v.01"/>',
+  pot:'<path d="M5 12h14l-1.6 8.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M4 9h16v3H4zM12 9V6"/><path d="M12 6c-1.6-2.2-4-2-5-1 .9 2.1 3.2 2.5 5 1zM12 6c1.6-2.2 4-2 5-1-.9 2.1-3.2 2.5-5 1z"/>',
+  jar:'<path d="M8 3h8M9 3v3L6.5 8.5A2 2 0 0 0 6 9.9V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9.9a2 2 0 0 0-.5-1.4L15 6V3"/><path d="M12 17c-2-1-2.5-3-1.5-5 2 .3 3 2 1.5 5zM12 17c.5-1.5 1.5-2.3 3-2.5"/>',
+  comb:'<path d="M3 7h18v4H3z"/><path d="M5 11v6M8 11v8M11 11v6M14 11v8M17 11v6M20 11v5"/>',
+  sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>', chevL:'<path d="m15 18-6-6 6-6"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  msg:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5z"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  play:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+document.querySelectorAll('svg[data-i]').forEach(s => s.innerHTML = ICONS[s.dataset.i]);
+
+/* =========================================================
    ASTRONOMÍA  (Meeus, "Astronomical Algorithms", cap. 49)
    ========================================================= */
-const RAD = Math.PI / 180;
-const SYNODIC = 29.530588861;
-const DAY_MS = 864e5;
+const RAD = Math.PI / 180, SYNODIC = 29.530588861, DAY_MS = 864e5;
+const jdToDate = jd => new Date((jd - 2440587.5) * DAY_MS);
 
-function jdToDate(jd){ return new Date((jd - 2440587.5) * DAY_MS); }
-
-/** Instante de la fase k (entero=nueva, .25=creciente, .5=llena, .75=menguante) */
 function phaseInstant(k){
   const T = k / 1236.85, T2 = T*T, T3 = T2*T, T4 = T3*T;
   let jde = 2451550.09766 + 29.530588861*k + 0.00015437*T2 - 0.000000150*T3 + 0.00000000073*T4;
@@ -346,8 +498,7 @@ function phaseInstant(k){
   const Mp = (201.5643 + 385.81693528*k + 0.0107582*T2 + 0.00001238*T3 - 0.000000058*T4) * RAD;
   const F  = (160.7108 + 390.67050284*k - 0.0016118*T2 - 0.00000227*T3 + 0.000000011*T4) * RAD;
   const Om = (124.7746 - 1.56375588*k + 0.0020672*T2 + 0.00000215*T3) * RAD;
-  const s = Math.sin, c = Math.cos;
-  const frac = ((k % 1) + 1) % 1;
+  const s = Math.sin, c = Math.cos, frac = ((k % 1) + 1) % 1;
   let corr;
   if (frac === 0 || frac === 0.5){
     const n = frac === 0;
@@ -366,32 +517,27 @@ function phaseInstant(k){
     const W = 0.00306 - 0.00038*E*c(M) + 0.00034*c(Mp) - 0.00002*c(Mp-M) + 0.00002*c(Mp+M) + 0.00002*c(2*F);
     corr += frac === 0.25 ? W : -W;
   }
-  jde += corr;
-  return jdToDate(jde - 69/86400); // TT → UT (ΔT ≈ 69 s)
+  return jdToDate(jde + corr - 69/86400);
 }
 
 const PHASE_KEYS = ['nueva','creciente','llena','menguante'];
 const phaseCache = new Map();
-/** Fases principales entre dos fechas (con margen) */
 function phasesBetween(from, to){
   const key = from.getTime()+'|'+to.getTime();
   if (phaseCache.has(key)) return phaseCache.get(key);
-  const yrs = (from.getTime() - Date.UTC(2000,0,6)) / (365.25*DAY_MS);
-  let k = Math.floor(yrs * 12.3685) - 1;
+  let k = Math.floor((from.getTime() - Date.UTC(2000,0,6)) / (365.25*DAY_MS) * 12.3685) - 1;
   const out = [];
   for (;; k += 0.25){
     const d = phaseInstant(k);
     if (d > to) break;
-    if (d >= from) out.push({ date:d, type:PHASE_KEYS[Math.round(((k%1)+1)%1*4)%4], k });
+    if (d >= from) out.push({ date:d, type:PHASE_KEYS[Math.round((((k%1)+1)%1)*4)%4] });
   }
   phaseCache.set(key, out);
   return out;
 }
 
-/** Fracción iluminada (método de SunCalc / Meeus cap. 48 simplificado) */
 function illumination(date){
-  const d = date.getTime()/DAY_MS - 0.5 + 2440588 - 2451545;
-  const e = RAD*23.4397;
+  const d = date.getTime()/DAY_MS - 0.5 + 2440588 - 2451545, e = RAD*23.4397;
   const ra = (l,b)=>Math.atan2(Math.sin(l)*Math.cos(e) - Math.tan(b)*Math.sin(e), Math.cos(l));
   const dec = (l,b)=>Math.asin(Math.sin(b)*Math.cos(e) + Math.cos(b)*Math.sin(e)*Math.sin(l));
   const Ms = RAD*(357.5291 + 0.98560028*d);
@@ -399,14 +545,12 @@ function illumination(date){
   const sun = { ra:ra(Ls,0), dec:dec(Ls,0) };
   const L = RAD*(218.316 + 13.176396*d), M = RAD*(134.963 + 13.064993*d), F = RAD*(93.272 + 13.229350*d);
   const l = L + RAD*6.289*Math.sin(M), b = RAD*5.128*Math.sin(F), dist = 385001 - 20905*Math.cos(M);
-  const moon = { ra:ra(l,b), dec:dec(l,b) };
-  const sdist = 149598000;
+  const moon = { ra:ra(l,b), dec:dec(l,b) }, sdist = 149598000;
   const phi = Math.acos(Math.sin(sun.dec)*Math.sin(moon.dec) + Math.cos(sun.dec)*Math.cos(moon.dec)*Math.cos(sun.ra - moon.ra));
   const inc = Math.atan2(sdist*Math.sin(phi), dist - sdist*Math.cos(phi));
   return (1 + Math.cos(inc)) / 2;
 }
 
-/** Estado lunar para un instante */
 function moonState(date){
   const list = phasesBetween(new Date(date.getTime() - 40*DAY_MS), new Date(date.getTime() + 40*DAY_MS));
   let last = null, next = null, lastNew = null;
@@ -422,17 +566,17 @@ function moonState(date){
    DATOS AGRÍCOLAS
    ========================================================= */
 const CATS = {
-  siembra:   { icon:'🌱', color:'--c-siembra',   label:'Sembrar hojas y frutos', short:'Siembra', q:'como sembrar hortalizas huerto' },
-  raiz:      { icon:'🥕', color:'--c-raiz',      label:'Sembrar raíces y bulbos', short:'Raíces', q:'como sembrar zanahoria papa ajo cebolla' },
-  trasplante:{ icon:'🪴', color:'--c-trasplante',label:'Trasplantar', q:'como trasplantar plantas huerto' },
-  poda:      { icon:'✂️', color:'--c-poda',      label:'Podar', q:'como podar frutales' },
-  cosecha:   { icon:'🧺', color:'--c-cosecha',   label:'Cosechar', q:'cuando cosechar hortalizas' },
-  semillas:  { icon:'🌾', color:'--c-semillas',  label:'Guardar semillas', short:'Semillas', q:'como guardar semillas de hortalizas' },
-  abonar:    { icon:'🧪', color:'--c-abonar',    label:'Abonar', q:'abono organico casero huerto' },
-  plagas:    { icon:'🐛', color:'--c-plagas',    label:'Control de plagas', short:'Plagas', q:'control de plagas organico huerto' },
-  suelo:     { icon:'⛏️', color:'--c-suelo',     label:'Preparar suelo y desmalezar', short:'Suelo', q:'como preparar la tierra para sembrar' },
-  pelo:      { icon:'💇', color:'--c-pelo',      label:'Corte de pelo', q:'corte de pelo segun la luna' },
-  depil:     { icon:'🪒', color:'--c-depil',     label:'Depilación', q:'depilacion calendario lunar' },
+  siembra:   { i:'sprout',   c:'--c-siembra',   label:'Sembrar hojas y frutos', short:'Sembrar',   img:'assets/brote.webp',    tile:'assets/t-siembra.webp', q:'como sembrar hortalizas huerto' },
+  raiz:      { i:'carrot',   c:'--c-raiz',      label:'Sembrar raíces y bulbos', short:'Raíces',   q:'como sembrar zanahoria papa ajo cebolla' },
+  trasplante:{ i:'pot',      c:'--c-trasplante',label:'Trasplantar',            short:'Trasplantar', img:'assets/planta.webp', q:'como trasplantar plantas huerto' },
+  poda:      { i:'scissors', c:'--c-poda',      label:'Podar',                  short:'Podar',     img:'assets/t-poda.webp',   tile:'assets/t-poda.webp', q:'como podar frutales' },
+  cosecha:   { i:'basket',   c:'--c-cosecha',   label:'Cosechar',               short:'Cosechar',  img:'assets/tomate.webp',   tile:'assets/t-cosecha.webp', q:'cuando cosechar hortalizas' },
+  semillas:  { i:'jar',      c:'--c-semillas',  label:'Guardar semillas',       short:'Semillas',  img:'assets/t-semillas.webp', tile:'assets/t-semillas.webp', q:'como guardar semillas de hortalizas' },
+  abonar:    { i:'can',      c:'--c-abonar',    label:'Abonar',                 short:'Abonar',    q:'abono organico casero huerto' },
+  plagas:    { i:'bug',      c:'--c-plagas',    label:'Control de plagas',      short:'Plagas',    q:'control de plagas organico huerto' },
+  suelo:     { i:'shovel',   c:'--c-suelo',     label:'Preparar suelo y desmalezar', short:'Suelo', q:'como preparar la tierra para sembrar' },
+  pelo:      { i:'comb',     c:'--c-pelo',      label:'Corte de pelo',          short:'Pelo',      q:'corte de pelo segun la luna' },
+  depil:     { i:'sparkle',  c:'--c-depil',     label:'Depilación',             short:'Depilación',q:'depilacion calendario lunar' },
 };
 
 const PERIODS = {
@@ -445,25 +589,31 @@ const PERIODS = {
   menguante: { name:'Cuarto Menguante', short:'Menguante', desc:'La savia desciende. Siembra raíces y bulbos, poda, abona el suelo y cosecha para guardar.',
                acts:[['raiz'],['poda'],['abonar','Abonar el suelo'],['cosecha','Cosechar para almacenar'],['pelo','Corte de pelo (fortalece)']] },
 };
+const PERIOD_ORDER = ['nueva','creciente','llena','menguante'];
+const PHASE_EMOJI = { nueva:'🌑', creciente:'🌓', llena:'🌕', menguante:'🌗' };
 
 // Siembra orientativa por mes (hemisferio sur; el norte se desplaza 6 meses)
 const SOW_SOUTH = [
   ['Lechuga','Acelga','Zanahoria','Betarraga','Poroto verde','Rabanito'],
   ['Repollo','Coliflor','Brócoli','Lechuga','Espinaca','Zanahoria'],
   ['Haba','Arveja','Espinaca','Rabanito','Cebolla','Lechuga'],
-  ['Ajo','Haba','Arveja','Lechuga de invierno','Rabanito','Cilantro'],
-  ['Ajo','Haba','Arveja','Cebolla','Espinaca'],
-  ['Ajo','Haba','Arveja','Frutales a raíz desnuda'],
-  ['Cebolla','Lechuga','Almácigos de tomate y pimentón (protegidos)','Plantación de frutales'],
-  ['Almácigos de tomate, pimentón y berenjena','Papa temprana','Acelga','Lechuga'],
-  ['Tomate','Zapallo','Pepino','Poroto','Maíz','Papa'],
-  ['Tomate','Maíz','Poroto','Zapallo','Melón','Sandía','Albahaca'],
-  ['Poroto','Maíz','Pepino','Zapallo italiano','Albahaca','Lechuga'],
+  ['Ajo','Haba','Arveja','Lechuga','Rabanito','Cilantro'],
+  ['Ajo','Haba','Arveja','Cebolla','Espinaca','Lavanda'],
+  ['Ajo','Haba','Arveja','Frutales'],
+  ['Cebolla','Lechuga','Almácigo de tomate','Almácigo de pimentón','Frutales'],
+  ['Almácigo de tomate','Pimentón','Berenjena','Papa','Acelga','Lechuga'],
+  ['Tomate','Zapallo','Pepino','Poroto','Maíz','Papa','Lavanda'],
+  ['Tomate','Maíz','Poroto','Zapallo','Melón','Sandía','Albahaca','Lavanda'],
+  ['Poroto','Maíz','Pepino','Zapallito','Albahaca','Lechuga'],
   ['Lechuga','Poroto','Zanahoria','Betarraga','Acelga','Albahaca'],
 ];
+const CROP_IMG = { 'Lechuga':'assets/lechuga.webp', 'Tomate':'assets/tomate.webp', 'Almácigo de tomate':'assets/tomate.webp', 'Lavanda':'assets/lavanda.webp' };
+const CROP_EMOJI = { Acelga:'🥬', Zanahoria:'🥕', Betarraga:'🫜', 'Poroto verde':'🫛', Poroto:'🫘', Rabanito:'🌶️', Repollo:'🥬', Coliflor:'🥦', 'Brócoli':'🥦',
+  Espinaca:'🍃', Haba:'🫛', Arveja:'🫛', Cebolla:'🧅', Ajo:'🧄', Cilantro:'🌿', Albahaca:'🌿', Frutales:'🌳', 'Almácigo de pimentón':'🫑', 'Pimentón':'🫑',
+  Berenjena:'🍆', Papa:'🥔', Zapallo:'🎃', Pepino:'🥒', 'Maíz':'🌽', 'Melón':'🍈', 'Sandía':'🍉', Zapallito:'🥒' };
 
 const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const DOW = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DOW = ['L','M','M','J','V','S','D'];
 
 /* =========================================================
    ESTADO Y ALMACENAMIENTO
@@ -474,6 +624,9 @@ const store = {
 };
 const pad = n => String(n).padStart(2,'0');
 const isoKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const sameDay = (a, b) => isoKey(a) === isoKey(b);
 
 function guessHemisphere(){
   try {
@@ -483,7 +636,6 @@ function guessHemisphere(){
   return 'N';
 }
 
-// Migración de notas de la versión anterior (mes con índice 0, sin ceros)
 function loadNotes(){
   let notes = store.get('lunarNotes_v3', null);
   if (!notes){
@@ -499,118 +651,236 @@ function loadNotes(){
 }
 
 const state = {
+  view: 'inicio',
+  sel: startOfDay(new Date()),
   month: new Date().getMonth(),
   year: new Date().getFullYear(),
   hemi: store.get('lunarHemi', null) || guessHemisphere(),
-  theme: store.get('lunarTheme2', null) || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'),
   filter: null,
+  activity: 'siembra',
   notes: loadNotes(),
+  done: store.get('lunaVerdeDone', {}),
   dlgDate: null,
 };
 
 /* =========================================================
-   DIBUJO DE LA LUNA (SVG)
+   LUNA CON TEXTURA REAL
    ========================================================= */
-let svgId = 0;
-function moonSVG(illum, waxing, opts = {}){
-  const r = 50, cx = 50, cy = 50;
-  // En el hemisferio sur la luna creciente se ilumina por la izquierda
+let uid = 0;
+function moonSVG(illum, waxing, soft = true){
+  const id = 'm' + (++uid);
+  const r = 50, rx = Math.abs(1 - 2*illum) * r, crescent = illum < 0.5;
   const litRight = state.hemi === 'N' ? waxing : !waxing;
-  const rx = Math.abs(1 - 2*illum) * r;
-  const crescent = illum < 0.5;
-  const path = `M${cx},${cy-r} A${r},${r} 0 0 1 ${cx},${cy+r} A${rx},${r} 0 0 ${crescent ? 0 : 1} ${cx},${cy-r}Z`;
-  const id = 'mg' + (++svgId);
-  const flip = litRight ? '' : ` transform="translate(100 0) scale(-1 1)"`;
-  const detail = opts.detail ? `
-    <g opacity=".10" fill="#000">
-      <circle cx="38" cy="36" r="9"/><circle cx="62" cy="58" r="12"/><circle cx="44" cy="68" r="6"/><circle cx="66" cy="30" r="5"/><circle cx="30" cy="56" r="4"/>
-    </g>` : '';
-  return `<svg viewBox="-2 -2 104 104" aria-hidden="true" class="${opts.cls||''}">
+  const path = `M50,0 A50,50 0 0 1 50,100 A${rx},50 0 0 ${crescent ? 0 : 1} 50,0Z`;
+  const flip = litRight ? '' : ' transform="translate(100 0) scale(-1 1)"';
+  const lit = illum > 0.995 ? `<circle cx="50" cy="50" r="50" fill="#fff"/>` : illum < 0.005 ? '' : `<path d="${path}" fill="#fff"${flip}${soft ? ` filter="url(#${id}b)"` : ''}/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
     <defs>
-      <radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="var(--moon-lit)"/><stop offset="1" stop-color="color-mix(in srgb,var(--moon-lit) 78%,#b9a77a)"/></radialGradient>
-      <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath>
+      <filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <mask id="${id}m"><rect width="100" height="100" fill="#000"/>${lit}</mask>
+      <radialGradient id="${id}g" cx="50%" cy="50%" r="50%"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+      <clipPath id="${id}c"><circle cx="50" cy="50" r="49.6"/></clipPath>
     </defs>
-    <circle cx="50" cy="50" r="50" fill="var(--moon-dark)"/>
-    ${illum > 0.995 ? `<circle cx="50" cy="50" r="50" fill="url(#${id})"/>` : illum < 0.005 ? '' : `<path d="${path}" fill="url(#${id})"${flip}/>`}
-    <g clip-path="url(#${id}c)">${detail}</g>
-    <circle cx="50" cy="50" r="49.5" fill="none" stroke="rgba(255,255,255,.12)"/>
+    <g clip-path="url(#${id}c)">
+      <image href="assets/moon.webp" width="100" height="100" opacity=".16"/>
+      <circle cx="50" cy="50" r="50" fill="#0c1430" opacity=".55"/>
+      <image href="assets/moon.webp" width="100" height="100" mask="url(#${id}m)"/>
+      <circle cx="50" cy="50" r="50" fill="url(#${id}g)"/>
+    </g>
   </svg>`;
 }
 const PHASE_ICON = { nueva:[0,true], creciente:[0.5,true], llena:[1,true], menguante:[0.5,false] };
-const phaseIcon = t => moonSVG(PHASE_ICON[t][0], PHASE_ICON[t][1]);
+const phaseMoon = t => moonSVG(PHASE_ICON[t][0], PHASE_ICON[t][1], false);
 
 /* =========================================================
-   UTILIDADES DE UI
+   UTILIDADES
    ========================================================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtTime = d => d.toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' });
 const fmtDay = d => d.toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' });
+const fmtLong = d => d.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
 
 function toast(msg){
   const t = document.createElement('div');
   t.className = 'toast'; t.textContent = msg;
   $('#toasts').appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), 2400);
 }
+function vibrate(){ try { navigator.vibrate && navigator.vibrate(12); } catch {} }
 
-function chip(catKey, label){
-  const c = CATS[catKey];
-  return `<span class="chip" style="--c:var(${c.color})">${c.icon} ${esc(label || c.label)}</span>`;
-}
-
-/** Información de un día local */
 function dayInfo(date){
-  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const end = new Date(start.getTime() + DAY_MS);
-  const noon = new Date(start.getTime() + DAY_MS/2);
-  const ms = moonState(noon);
+  const start = startOfDay(date), end = addDays(start, 1);
+  const ms = moonState(new Date(start.getTime() + DAY_MS/2));
   const event = phasesBetween(new Date(start.getTime() - 40*DAY_MS), new Date(end.getTime() + 40*DAY_MS))
     .find(p => p.date >= start && p.date < end) || null;
-  // Si la fase cambia este día, el período del día es la nueva fase
   const period = event ? event.type : ms.period;
   return { date:start, ...ms, period, event, acts: PERIODS[period].acts, notes: state.notes[isoKey(start)] || [] };
 }
-
-/* =========================================================
-   RENDER: HOY
-   ========================================================= */
-function renderToday(){
-  const now = new Date();
-  const ms = moonState(now);
-  const info = dayInfo(now);
-  const P = PERIODS[ms.period];
-  $('#heroMoon').innerHTML = moonSVG(ms.illum, ms.waxing, { detail:true });
-  $('#todayDate').textContent = now.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-  $('#todayTitle').textContent = P.name;
-  $('#todaySub').textContent = (ms.waxing ? 'Luna creciendo' : 'Luna decreciendo') + ' · ' + P.desc;
-  $('#stIllum').textContent = Math.round(ms.illum*100) + '%';
-  $('#stAge').textContent = ms.age.toFixed(1);
-  const left = (ms.next.date - now) / DAY_MS;
-  $('#stNext').textContent = left < 1 ? Math.round(left*24) + ' h' : left.toFixed(1) + ' d';
-  $('#stNextLbl').textContent = 'para ' + PERIODS[ms.next.type].name.toLowerCase();
-  $('#todayActs').innerHTML = info.acts.map(([k,l]) => chip(k,l)).join('');
-
-  const upcoming = phasesBetween(new Date(now.getTime() - 40*DAY_MS), new Date(now.getTime() + 40*DAY_MS)).filter(p => p.date > now).slice(0,4);
-  $('#nextPhases').innerHTML = upcoming.map(p => {
-    const days = Math.ceil((p.date - now)/DAY_MS);
-    return `<button class="np" type="button" data-date="${p.date.toISOString()}">${phaseIcon(p.type)}
-      <div><b>${PERIODS[p.type].short}</b><small>${fmtDay(p.date)} · ${fmtTime(p.date)}</small><em>${days <= 1 ? 'mañana o antes' : 'en ' + days + ' días'}</em></div></button>`;
-  }).join('');
-  document.querySelectorAll('.np').forEach(b => b.onclick = () => {
-    const d = new Date(b.dataset.date);
-    state.month = d.getMonth(); state.year = d.getFullYear(); renderCalendar(); openDay(d);
-  });
+function relLabel(d){
+  const diff = Math.round((startOfDay(d) - startOfDay(new Date())) / DAY_MS);
+  if (diff === 0) return 'Hoy';
+  if (diff === 1) return 'Mañana';
+  if (diff === -1) return 'Ayer';
+  return d.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
 }
 
 /* =========================================================
-   RENDER: CALENDARIO
+   INICIO
    ========================================================= */
-function renderFilters(){
-  const used = ['siembra','raiz','trasplante','poda','cosecha','abonar','plagas','suelo','pelo','depil'];
-  $('#filters').innerHTML = `<span class="lbl">Resaltar días para:</span>` + used.map(k => {
+function renderRing(info){
+  const cx = 150, cy = 150, R = 142;
+  const ang = info.age / SYNODIC * 2*Math.PI - Math.PI/2;
+  const marks = [0, .25, .5, .75].map((f, i) => {
+    const a = f*2*Math.PI - Math.PI/2;
+    return `<circle cx="${cx + R*Math.cos(a)}" cy="${cy + R*Math.sin(a)}" r="3.2" fill="#f1cf86" opacity=".75"><title>${PERIODS[PERIOD_ORDER[i]].name}</title></circle>`;
+  }).join('');
+  // arco recorrido del ciclo
+  const large = info.age / SYNODIC > .5 ? 1 : 0;
+  const ex = cx + R*Math.cos(ang), ey = cy + R*Math.sin(ang);
+  $('#ring').innerHTML = `
+    <defs>
+      <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8dfa1"/><stop offset="1" stop-color="#c99036"/></linearGradient>
+      <filter id="rgl"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(241,207,134,.35)" stroke-width="1" stroke-dasharray="2 5"/>
+    <path d="M${cx},${cy - R} A${R},${R} 0 ${large} 1 ${ex},${ey}" fill="none" stroke="url(#rg)" stroke-width="1.6" opacity=".9"/>
+    ${marks}
+    <circle cx="${ex}" cy="${ey}" r="9" fill="#f1cf86" filter="url(#rgl)" opacity=".9"/>
+    <circle cx="${ex}" cy="${ey}" r="5" fill="#fff3d1"/>`;
+}
+
+function renderHome(){
+  const now = new Date();
+  const isToday = sameDay(state.sel, now);
+  const at = isToday ? now : new Date(state.sel.getTime() + DAY_MS/2);
+  const ms = moonState(at);
+  const info = dayInfo(state.sel);
+  const P = PERIODS[info.period];
+
+  $('#heroMoon').innerHTML = moonSVG(ms.illum, ms.waxing);
+  renderRing(ms);
+  $('#heroWhen').textContent = relLabel(state.sel) + (isToday ? ' · ' + now.toLocaleDateString('es', { day:'numeric', month:'long' }) : '');
+  $('#heroTitle').textContent = P.name;
+  $('#heroDesc').textContent = info.event
+    ? `${PERIODS[info.event.type].name} exacta a las ${fmtTime(info.event.date)}. ${P.desc}`
+    : P.desc;
+  $('#stIllum').textContent = Math.round(ms.illum*100) + '%';
+  $('#stAge').textContent = ms.age.toFixed(1);
+  const left = (ms.next.date - at) / DAY_MS;
+  $('#stNext').textContent = left < 1 ? Math.max(1, Math.round(left*24)) + ' h' : left.toFixed(1) + ' d';
+  $('#stNextLbl').textContent = 'para ' + PERIODS[ms.next.type].short.toLowerCase();
+
+  // Tira de 5 días
+  $('#stripDays').innerHTML = [-2,-1,0,1,2].map(n => {
+    const d = addDays(state.sel, n), di = dayInfo(d);
+    return `<button type="button" class="sd${n === 0 ? ' sel' : ''}" data-n="${n}" aria-label="${fmtLong(d)}">
+      <span class="moon">${moonSVG(di.illum, di.waxing, false)}</span>${n === 0 ? d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0,3) : d.getDate()}</button>`;
+  }).join('');
+  document.querySelectorAll('.sd').forEach(b => b.onclick = () => { if (+b.dataset.n) { state.sel = addDays(state.sel, +b.dataset.n); vibrate(); renderHome(); } });
+
+  // Tareas
+  const key = isoKey(state.sel);
+  const done = state.done[key] || [];
+  $('#tasksTitle').textContent = isToday ? 'Tareas de hoy' : 'Tareas · ' + fmtDay(state.sel);
+  $('#tasksCount').textContent = `${done.filter(k => info.acts.some(a => a[0] === k)).length}/${info.acts.length} hechas`;
+  const strength = d => {
+    // afinidad: más alta en el centro del período (tradición)
+    const list = phasesBetween(addDays(d, -10), addDays(d, 10));
+    const prev = [...list].reverse().find(p => p.date <= addDays(d, 1));
+    const next = list.find(p => p.date > addDays(d, 1));
+    if (!prev || !next) return .7;
+    const t = (d - prev.date) / (next.date - prev.date);
+    return Math.max(.35, Math.min(1, 1 - Math.abs(t - .5) * 0.9));
+  };
+  const s = strength(new Date(state.sel.getTime() + DAY_MS/2));
+  $('#tasks').innerHTML = info.acts.map(([k, l], idx) => {
+    const c = CATS[k], on = done.includes(k);
+    const w = Math.round((s - idx*0.08) * 100);
+    return `<div class="task glass">
+      <div class="thumb">${c.img ? `<img src="${c.img}" alt="" loading="lazy">` : ic(c.i)}</div>
+      <div class="tx"><b>${esc(l || c.label)}</b><small>${esc(c.label)}${l ? '' : ' · ' + P.short}</small>
+        <div class="bar" title="Afinidad con la luna"><i style="width:${Math.max(30, w)}%"></i></div></div>
+      <button type="button" class="check${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}" aria-label="Marcar ${esc(l || c.label)} como hecha">${ic('check')}</button>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.task .check').forEach(b => b.onclick = () => {
+    const arr = state.done[key] || (state.done[key] = []);
+    const i = arr.indexOf(b.dataset.k);
+    if (i >= 0) arr.splice(i, 1); else { arr.push(b.dataset.k); vibrate(); toast('¡Tarea completada! 🌱'); }
+    if (!arr.length) delete state.done[key];
+    store.set('lunaVerdeDone', state.done);
+    renderHome();
+  });
+
+  // Próximas fases
+  const upcoming = phasesBetween(new Date(now.getTime() - 40*DAY_MS), new Date(now.getTime() + 60*DAY_MS)).filter(p => p.date > now).slice(0, 6);
+  $('#nextPhases').innerHTML = upcoming.map(p => {
+    const days = Math.ceil((p.date - now)/DAY_MS);
+    return `<button class="np glass" type="button" data-date="${p.date.toISOString()}">
+      <div class="moon">${phaseMoon(p.type)}</div><b>${PERIODS[p.type].short}</b>
+      <small>${fmtDay(p.date)} · ${fmtTime(p.date)}</small><em>${days <= 1 ? 'mañana' : 'en ' + days + ' días'}</em></button>`;
+  }).join('');
+  document.querySelectorAll('.np').forEach(b => b.onclick = () => { state.sel = startOfDay(new Date(b.dataset.date)); renderHome(); scrollTo({ top:0, behavior:'smooth' }); });
+}
+$('#stripPrev').innerHTML = ic('chevL'); $('#stripNext').innerHTML = ic('chevR');
+$('#stripPrev').onclick = () => { state.sel = addDays(state.sel, -1); renderHome(); };
+$('#stripNext').onclick = () => { state.sel = addDays(state.sel, 1); renderHome(); };
+
+// Deslizar sobre la luna para cambiar de día
+swipe($('#hero'), dir => { state.sel = addDays(state.sel, dir); vibrate(); renderHome(); });
+
+/* =========================================================
+   CULTIVOS
+   ========================================================= */
+const TILE_KEYS = ['siembra','poda','semillas','cosecha','raiz','trasplante','abonar','plagas'];
+function renderCrops(){
+  const m = state.sel.getMonth();
+  const idx = state.hemi === 'S' ? m : (m + 6) % 12;
+  $('#sowTitle').textContent = `Qué sembrar en ${MONTHS[m]}`;
+  $('#sowSub').textContent = `Hemisferio ${state.hemi === 'S' ? 'sur' : 'norte'} · clima templado`;
+  $('#cropsTitle').textContent = `Para sembrar en ${MONTHS[m]}`;
+  $('#crops').innerHTML = SOW_SOUTH[idx].map(n => `<div class="crop glass"><div class="thumb">${CROP_IMG[n] ? `<img src="${CROP_IMG[n]}" alt="" loading="lazy">` : (CROP_EMOJI[n] || '🌱')}</div>${esc(n)}</div>`).join('');
+  $('#cropsHint').textContent = 'Orientativo: ajusta según las heladas y el clima de tu zona.';
+
+  $('#tiles').innerHTML = TILE_KEYS.map(k => {
     const c = CATS[k];
-    return `<button type="button" class="fchip" data-k="${k}" style="--c:var(${c.color})" aria-pressed="${state.filter === k}">${c.icon} ${c.label}</button>`;
+    return `<button type="button" class="tile glass${c.tile ? ' has-img' : ''}" data-k="${k}" aria-pressed="${state.activity === k}">
+      ${c.tile ? `<img src="${c.tile}" alt="">` : ic(c.i)}<span>${c.short}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.tile').forEach(b => b.onclick = () => { state.activity = b.dataset.k; vibrate(); renderCrops(); });
+
+  // Mejores días: rangos de los próximos 60 días donde se recomienda la actividad
+  const c = CATS[state.activity];
+  $('#bestTitle').textContent = `Mejores días para ${c.short.toLowerCase()}`;
+  const today = startOfDay(new Date()), ranges = [];
+  let cur = null;
+  for (let i = 0; i < 60; i++){
+    const d = addDays(today, i), di = dayInfo(d), ok = di.acts.some(a => a[0] === state.activity);
+    if (ok){
+      if (cur && cur.period === di.period) cur.end = d;
+      else { cur = { start:d, end:d, period:di.period, illum:di.illum, waxing:di.waxing }; ranges.push(cur); }
+    } else cur = null;
+  }
+  $('#best').innerHTML = ranges.slice(0, 4).map(r => {
+    const same = sameDay(r.start, r.end);
+    const n = Math.round((r.end - r.start)/DAY_MS) + 1;
+    const startsIn = Math.round((r.start - today)/DAY_MS);
+    return `<div class="best-row"><div class="moon">${phaseMoon(r.period)}</div>
+      <div><b>${same ? fmtDay(r.start) : fmtDay(r.start) + ' → ' + fmtDay(r.end)}</b><small>${PERIODS[r.period].name} · ${n} día${n > 1 ? 's' : ''}</small></div>
+      <span class="pill">${startsIn <= 0 ? 'ahora' : 'en ' + startsIn + ' d'}</span></div>`;
+  }).join('') + `<button type="button" class="btn-ghost" id="seeCal" style="width:100%;margin:6px 0 10px">${ic('calendar')}Ver en el calendario</button>`;
+  $('#seeCal').onclick = () => { state.filter = state.activity; renderFilters(); go('calendario'); };
+}
+
+/* =========================================================
+   CALENDARIO
+   ========================================================= */
+const FILTER_KEYS = ['siembra','raiz','trasplante','poda','cosecha','abonar','plagas','suelo','pelo','depil'];
+function renderFilters(){
+  $('#filters').innerHTML = FILTER_KEYS.map(k => {
+    const c = CATS[k];
+    return `<button type="button" class="fchip" data-k="${k}" style="--c:var(${c.c})" aria-pressed="${state.filter === k}">${ic(c.i)}${c.short}</button>`;
   }).join('');
   document.querySelectorAll('.fchip').forEach(b => b.onclick = () => {
     state.filter = state.filter === b.dataset.k ? null : b.dataset.k;
@@ -621,135 +891,50 @@ function renderFilters(){
 function renderCalendar(){
   const { month, year } = state;
   $('#monthTitle').textContent = `${MONTHS[month]} ${year}`;
-  const grid = $('#grid');
-  const first = new Date(year, month, 1);
-  const days = new Date(year, month + 1, 0).getDate();
-  const offset = (first.getDay() + 6) % 7;
-  const todayKey = isoKey(new Date());
+  const first = new Date(year, month, 1), days = new Date(year, month + 1, 0).getDate();
+  const offset = (first.getDay() + 6) % 7, todayKey = isoKey(new Date()), selKey = isoKey(state.sel);
   let html = DOW.map(d => `<div class="dow">${d}</div>`).join('');
-  for (let i = 0; i < offset; i++) html += `<div class="day blank"></div>`;
-
+  for (let i = 0; i < offset; i++) html += `<div class="dc blank"></div>`;
   for (let d = 1; d <= days; d++){
-    const date = new Date(year, month, d);
-    const info = dayInfo(date);
-    const key = isoKey(date);
-    const cls = ['day'];
+    const date = new Date(year, month, d), info = dayInfo(date), key = isoKey(date);
+    const cls = ['dc'];
     if (key === todayKey) cls.push('today');
+    if (key === selKey) cls.push('sel');
     if (info.event) cls.push('event');
-    if (info.notes.length) cls.push('has-note');
+    if (info.notes.length) cls.push('note');
     if (state.filter && info.acts.some(a => a[0] === state.filter)) cls.push('match');
-    const ev = info.event ? `<div class="ev">${PERIODS[info.event.type].short} ${fmtTime(info.event.date)}</div>` : '';
-    const tags = info.acts.slice(0,3).map(([k,l]) => `<span class="tag" style="--c:var(${CATS[k].color})">${CATS[k].icon} ${esc(CATS[k].short || CATS[k].label)}</span>`).join('');
-    const dots = info.acts.map(([k]) => `<span class="dot" style="--c:var(${CATS[k].color})"></span>`).join('');
-    const label = `${d} de ${MONTHS[month]}, ${PERIODS[info.period].name}, ${Math.round(info.illum*100)}% iluminada${info.notes.length ? ', con notas' : ''}`;
-    html += `<button type="button" class="${cls.join(' ')}" data-d="${d}" aria-label="${label}">
-      <div class="num"><span>${d}</span><small>${Math.round(info.illum*100)}%</small></div>
-      <div class="m">${moonSVG(info.illum, info.waxing)}</div>
-      ${ev}
-      <div class="tags">${tags}</div>
-      <div class="dots">${dots}</div>
-    </button>`;
+    html += `<button type="button" class="${cls.join(' ')}" data-d="${d}" aria-label="${d} de ${MONTHS[month]}, ${PERIODS[info.period].name}${info.notes.length ? ', con notas' : ''}">
+      <span class="n">${d}</span><span class="moon">${moonSVG(info.illum, info.waxing, false)}</span></button>`;
   }
+  const grid = $('#grid');
   grid.innerHTML = html;
   grid.classList.toggle('filtering', !!state.filter);
-  if (state.filter) grid.style.setProperty('--fc', `var(${CATS[state.filter].color})`);
-  grid.querySelectorAll('.day[data-d]').forEach(b => b.onclick = () => openDay(new Date(year, month, +b.dataset.d)));
-  renderSow();
-}
-
-function renderPeriods(){
-  $('#periods').innerHTML = PERIOD_ORDER.map(k => `
-    <div class="period">${phaseIcon(k)}<div><b>${PERIODS[k].name}</b><p>${PERIODS[k].desc}</p></div></div>`).join('');
-}
-const PERIOD_ORDER = ['nueva','creciente','llena','menguante'];
-
-function renderSow(){
-  const idx = state.hemi === 'S' ? state.month : (state.month + 6) % 12;
-  $('#sowTitle').textContent = `🌱 Qué sembrar en ${MONTHS[state.month]}`;
-  $('#sowList').innerHTML = SOW_SOUTH[idx].map(s => `<span class="chip" style="--c:var(--c-siembra)">${esc(s)}</span>`).join('');
-  $('#sowNote').textContent = `Orientativo para clima templado del hemisferio ${state.hemi === 'S' ? 'sur' : 'norte'}. Ajusta según tu zona y heladas.`;
-}
-
-/* =========================================================
-   DETALLE DEL DÍA
-   ========================================================= */
-function openDay(date){
-  state.dlgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  fillDialog();
-  const dlg = $('#dlg');
-  if (!dlg.open) dlg.showModal();
-}
-
-function fillDialog(){
-  const date = state.dlgDate;
-  const info = dayInfo(date);
-  const P = PERIODS[info.period];
-  $('#dlgMoon').innerHTML = moonSVG(info.illum, info.waxing, { detail:true });
-  $('#dlgTitle').textContent = date.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
-  $('#dlgSub').textContent = `${P.name} · ${Math.round(info.illum*100)}% iluminada` +
-    (info.event ? ` · ${PERIODS[info.event.type].name} exacta a las ${fmtTime(info.event.date)}` : '');
-  $('#dlgActs').innerHTML = info.acts.map(([k,l]) => {
-    const c = CATS[k];
-    return `<a class="act" style="--c:var(${c.color})" target="_blank" rel="noopener"
-      href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.q)}">
-      <i>${c.icon}</i><span>${esc(l || c.label)}</span><span class="yt">▶ Ver videos</span></a>`;
-  }).join('') + `<p class="note">${esc(P.desc)}</p>`;
-  renderNotes();
-
-  const text = `🌙 Calendario Lunar Agrícola\n📅 ${$('#dlgTitle').textContent}\n${P.name} (${Math.round(info.illum*100)}% iluminada)\n📋 ${info.acts.map(([k,l]) => l || CATS[k].label).join(', ')}` +
-    (info.notes.length ? `\n📝 ${info.notes.join(' · ')}` : '') + `\n${location.href.split('#')[0]}`;
-  $('#dlgWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-  $('#dlgCopy').onclick = async () => {
-    try { await navigator.clipboard.writeText(text); toast('Copiado al portapapeles'); }
-    catch { toast('No se pudo copiar'); }
-  };
-}
-
-function renderNotes(){
-  const key = isoKey(state.dlgDate);
-  const notes = state.notes[key] || [];
-  const box = $('#dlgNotes');
-  box.innerHTML = notes.length ? '' : `<p class="note" style="margin:0">Sin notas para este día.</p>`;
-  notes.forEach((n, i) => {
-    const row = document.createElement('div');
-    row.className = 'note-item';
-    const s = document.createElement('span'); s.textContent = '📝 ' + n;
-    const del = document.createElement('button');
-    del.type = 'button'; del.textContent = '✕'; del.setAttribute('aria-label', 'Eliminar nota');
-    del.onclick = () => {
-      notes.splice(i, 1);
-      if (!notes.length) delete state.notes[key]; else state.notes[key] = notes;
-      store.set('lunarNotes_v3', state.notes);
-      renderNotes(); renderCalendar(); toast('Nota eliminada');
-    };
-    row.append(s, del); box.appendChild(row);
+  if (state.filter) grid.style.setProperty('--fc', `var(${CATS[state.filter].c})`);
+  grid.querySelectorAll('.dc[data-d]').forEach(b => b.onclick = () => {
+    const d = new Date(year, month, +b.dataset.d);
+    if (sameDay(d, state.sel)) openDay(d);
+    else { state.sel = d; vibrate(); renderCalendar(); }
   });
-}
 
-$('#noteForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const v = $('#noteInput').value.trim();
-  if (!v) return;
-  const key = isoKey(state.dlgDate);
-  (state.notes[key] ||= []).push(v);
-  store.set('lunarNotes_v3', state.notes);
-  $('#noteInput').value = '';
-  fillDialog(); renderCalendar(); toast('Nota guardada');
-});
-$('#dlgClose').onclick = () => $('#dlg').close();
-$('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-function shiftDlg(n){
-  const d = new Date(state.dlgDate); d.setDate(d.getDate() + n);
-  state.dlgDate = d;
-  if (d.getMonth() !== state.month || d.getFullYear() !== state.year){ state.month = d.getMonth(); state.year = d.getFullYear(); renderCalendar(); }
-  fillDialog();
-}
-$('#dlgPrev').onclick = () => shiftDlg(-1);
-$('#dlgNext').onclick = () => shiftDlg(1);
+  // Tarjeta del día seleccionado
+  const si = dayInfo(state.sel);
+  $('#selCard').innerHTML = `<div class="moon">${moonSVG(si.illum, si.waxing)}</div>
+    <div><b>${relLabel(state.sel)}</b><small>${PERIODS[si.period].name} · ${Math.round(si.illum*100)}% iluminada${si.event ? ' · exacta ' + fmtTime(si.event.date) : ''}</small>
+    <div class="ic">${si.acts.map(([k]) => `<span style="color:var(${CATS[k].c})" title="${CATS[k].label}">${ic(CATS[k].i)}</span>`).join('')}</div></div>
+    <span class="go">${ic('chevR')}</span>`;
 
-/* =========================================================
-   NAVEGACIÓN, TEMA, HEMISFERIO
-   ========================================================= */
+  // Fases del mes
+  const ph = phasesBetween(new Date(year, month, 1), new Date(year, month + 1, 1));
+  const byType = {};
+  ph.forEach(p => { if (!byType[p.type]) byType[p.type] = p; });
+  const curPeriod = dayInfo(new Date()).period;
+  $('#cycle').innerHTML = PERIOD_ORDER.map(t => {
+    const p = byType[t];
+    return `<div class="ph${t === curPeriod && month === new Date().getMonth() && year === new Date().getFullYear() ? ' cur' : ''}"><div class="moon">${phaseMoon(t)}</div><b>${PERIODS[t].short}</b><small>${p ? p.date.getDate() + ' ' + MONTHS[month].slice(0,3) + ' · ' + fmtTime(p.date) : '—'}</small></div>`;
+  }).join('');
+}
+$('#selCard').onclick = () => openDay(state.sel);
+$('#prev').innerHTML = ic('chevL'); $('#next').innerHTML = ic('chevR');
 function moveMonth(n){
   state.month += n;
   if (state.month < 0){ state.month = 11; state.year--; }
@@ -758,50 +943,129 @@ function moveMonth(n){
 }
 $('#prev').onclick = () => moveMonth(-1);
 $('#next').onclick = () => moveMonth(1);
-$('#todayBtn').onclick = () => { const t = new Date(); state.month = t.getMonth(); state.year = t.getFullYear(); renderCalendar(); };
+swipe($('#grid'), dir => moveMonth(dir));
+
+/* =========================================================
+   DETALLE DEL DÍA (hoja inferior)
+   ========================================================= */
+function openDay(date){
+  state.dlgDate = startOfDay(date);
+  fillDialog();
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+function shareText(info){
+  const P = PERIODS[info.period];
+  return `🌙 Luna Verde · Calendario Lunar Agrícola\n📅 ${fmtLong(info.date)}\n${PHASE_EMOJI[info.period]} ${P.name} (${Math.round(info.illum*100)}% iluminada)\n📋 ${info.acts.map(([k,l]) => l || CATS[k].label).join(', ')}` +
+    (info.notes.length ? `\n📝 ${info.notes.join(' · ')}` : '') + `\n${location.href.split('#')[0]}`;
+}
+function fillDialog(){
+  const info = dayInfo(state.dlgDate), P = PERIODS[info.period];
+  $('#dlgMoon').innerHTML = moonSVG(info.illum, info.waxing);
+  $('#dlgTitle').textContent = fmtLong(info.date);
+  $('#dlgSub').textContent = `${P.name} · ${Math.round(info.illum*100)}% iluminada` + (info.event ? ` · exacta ${fmtTime(info.event.date)}` : '');
+  $('#dlgActs').innerHTML = info.acts.map(([k,l]) => {
+    const c = CATS[k];
+    return `<a class="act" style="--c:var(${c.c})" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.q)}">
+      ${ic(c.i)}<span>${esc(l || c.label)}</span><small>${ic('play')}videos</small></a>`;
+  }).join('');
+  renderNotes();
+  $('#dlgWa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText(info));
+}
+function renderNotes(){
+  const key = isoKey(state.dlgDate), notes = state.notes[key] || [], box = $('#dlgNotes');
+  box.innerHTML = notes.length ? '' : `<p class="hint" style="margin:0 4px">Sin notas para este día.</p>`;
+  notes.forEach((n, i) => {
+    const row = document.createElement('div'); row.className = 'note-item';
+    const s = document.createElement('span'); s.textContent = n;
+    const del = document.createElement('button'); del.type = 'button'; del.innerHTML = ic('trash'); del.setAttribute('aria-label', 'Eliminar nota');
+    del.onclick = () => {
+      notes.splice(i, 1);
+      if (!notes.length) delete state.notes[key]; else state.notes[key] = notes;
+      store.set('lunarNotes_v3', state.notes); fillDialog(); renderCalendar(); toast('Nota eliminada');
+    };
+    row.append(s, del); box.appendChild(row);
+  });
+}
+$('#noteForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#noteInput').value.trim(); if (!v) return;
+  (state.notes[isoKey(state.dlgDate)] ||= []).push(v);
+  store.set('lunarNotes_v3', state.notes);
+  $('#noteInput').value = ''; $('#noteInput').blur();
+  fillDialog(); renderCalendar(); toast('Nota guardada');
+});
+$('#dlgClose').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+function shiftDlg(n){
+  state.dlgDate = addDays(state.dlgDate, n); state.sel = state.dlgDate;
+  state.month = state.sel.getMonth(); state.year = state.sel.getFullYear();
+  renderCalendar(); fillDialog();
+}
+$('#dlgPrev').onclick = () => shiftDlg(-1);
+$('#dlgNext').onclick = () => shiftDlg(1);
+$('#dlgCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(shareText(dayInfo(state.dlgDate))); toast('Copiado'); } catch { toast('No se pudo copiar'); }
+};
+$('#dlgRemind').onclick = () => {
+  const info = dayInfo(state.dlgDate), d = info.date;
+  const ds = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`, de = isoKey(addDays(d,1)).replace(/-/g,'');
+  const desc = info.acts.map(([k,l]) => l || CATS[k].label).join(', ') + (info.notes.length ? ' | Notas: ' + info.notes.join(' · ') : '');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Luna Verde//ES','BEGIN:VEVENT',`UID:${ds}-${Date.now()}@lunaverde`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,
+    `DTSTART;VALUE=DATE:${ds}`,`DTEND;VALUE=DATE:${de}`,`SUMMARY:${PHASE_EMOJI[info.period]} Huerto: ${PERIODS[info.period].name}`,
+    `DESCRIPTION:${desc.replace(/[,;\\]/g, m => '\\' + m)}`,'BEGIN:VALARM','TRIGGER:PT8H','ACTION:DISPLAY','DESCRIPTION:Tareas del huerto','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  download(`luna-verde-${isoKey(d)}.ics`, ics, 'text/calendar');
+  toast('Recordatorio descargado');
+};
+
+/* =========================================================
+   NAVEGACIÓN POR PESTAÑAS
+   ========================================================= */
+const VIEWS = ['inicio','cultivos','calendario','ajustes'];
+function go(v, push = true){
+  if (!VIEWS.includes(v)) v = 'inicio';
+  state.view = v;
+  VIEWS.forEach(x => $('#v-' + x).classList.toggle('on', x === v));
+  document.querySelectorAll('.tab').forEach(t => { if (t.dataset.v === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  if (v === 'calendario'){ state.month = state.sel.getMonth(); state.year = state.sel.getFullYear(); renderCalendar(); }
+  if (v === 'cultivos') renderCrops();
+  if (v === 'inicio') renderHome();
+  if (push && location.hash !== '#' + v) history.pushState(null, '', '#' + v);
+  scrollTo({ top:0 });
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { vibrate(); go(t.dataset.v); });
+addEventListener('popstate', () => go(location.hash.slice(1), false));
 
 document.addEventListener('keydown', e => {
-  if ($('#dlg').open){
-    if (e.target.tagName === 'INPUT') return;
-    if (e.key === 'ArrowLeft') shiftDlg(-1);
-    if (e.key === 'ArrowRight') shiftDlg(1);
-    return;
-  }
-  if (e.key === 'ArrowLeft') moveMonth(-1);
-  if (e.key === 'ArrowRight') moveMonth(1);
+  if (e.target.tagName === 'INPUT') return;
+  const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+  if (!dir) return;
+  if ($('#dlg').open) shiftDlg(dir);
+  else if (state.view === 'calendario') moveMonth(dir);
+  else if (state.view === 'inicio'){ state.sel = addDays(state.sel, dir); renderHome(); }
 });
 
-// Deslizar en móvil
-(() => {
+function swipe(el, cb){
   let x0 = null, y0 = null;
-  const g = $('#grid');
-  g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
-  g.addEventListener('touchend', e => {
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  el.addEventListener('touchend', e => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveMonth(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) cb(dx < 0 ? 1 : -1);
     x0 = null;
   });
-})();
-
-function applyTheme(){
-  document.documentElement.setAttribute('data-theme', state.theme);
-  $('#themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
-  document.querySelector('meta[name=theme-color]').content = state.theme === 'dark' ? '#0b1020' : '#f5f1e6';
 }
-$('#themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; store.set('lunarTheme2', state.theme); applyTheme(); };
 
+/* =========================================================
+   AJUSTES
+   ========================================================= */
 function applyHemi(){
   $('#hemiS').setAttribute('aria-pressed', state.hemi === 'S');
   $('#hemiN').setAttribute('aria-pressed', state.hemi === 'N');
 }
-function setHemi(h){ state.hemi = h; store.set('lunarHemi', h); applyHemi(); renderAll(); toast(`Hemisferio ${h === 'S' ? 'sur' : 'norte'}`); }
-$('#hemiS').onclick = () => setHemi('S');
-$('#hemiN').onclick = () => setHemi('N');
+function setHemi(h){ state.hemi = h; store.set('lunarHemi', h); applyHemi(); toast(`Hemisferio ${h === 'S' ? 'sur' : 'norte'}`); }
+$('#hemiS').onclick = e => { e.stopPropagation(); setHemi('S'); };
+$('#hemiN').onclick = e => { e.stopPropagation(); setHemi('N'); };
 
-/* =========================================================
-   EXPORTAR / IMPORTAR / ICS
-   ========================================================= */
 function download(name, content, type){
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = Object.assign(document.createElement('a'), { href:url, download:name });
@@ -809,8 +1073,8 @@ function download(name, content, type){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 $('#exportBtn').onclick = () => {
-  download(`calendario-lunar-notas-${isoKey(new Date())}.json`, JSON.stringify({ version:3, notes:state.notes, exported:new Date().toISOString() }, null, 2), 'application/json');
-  toast('Notas exportadas');
+  download(`luna-verde-respaldo-${isoKey(new Date())}.json`, JSON.stringify({ version:3, notes:state.notes, done:state.done, exported:new Date().toISOString() }, null, 2), 'application/json');
+  toast('Respaldo descargado');
 };
 $('#importBtn').onclick = () => $('#importFile').click();
 $('#importFile').onchange = e => {
@@ -821,7 +1085,7 @@ $('#importFile').onchange = e => {
       const data = JSON.parse(r.result);
       let incoming = {};
       if (data.version === 3 && data.notes) incoming = data.notes;
-      else if (data.customActivities){ // formato antiguo
+      else if (data.customActivities){
         for (const [k, arr] of Object.entries(data.customActivities)){
           const m = k.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
           if (m) incoming[isoKey(new Date(+m[1], +m[2], +m[3]))] = arr;
@@ -831,8 +1095,9 @@ $('#importFile').onchange = e => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(arr)) continue;
         state.notes[k] = [...new Set([...(state.notes[k] || []), ...arr.map(String)])];
       }
-      store.set('lunarNotes_v3', state.notes);
-      renderCalendar(); toast('Notas importadas');
+      if (data.done && typeof data.done === 'object') Object.assign(state.done, data.done);
+      store.set('lunarNotes_v3', state.notes); store.set('lunaVerdeDone', state.done);
+      toast('Respaldo restaurado');
     } catch { toast('El archivo no es válido'); }
   };
   r.readAsText(f); e.target.value = '';
@@ -840,30 +1105,26 @@ $('#importFile').onchange = e => {
 $('#icsBtn').onclick = () => {
   const from = new Date(), to = new Date(from.getTime() + 366*DAY_MS);
   const z = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const ev = phasesBetween(from, to).map(p => {
-    const P = PERIODS[p.type];
-    return ['BEGIN:VEVENT', `UID:${p.type}-${z(p.date)}@calendariolunar`, `DTSTAMP:${z(new Date())}`,
-      `DTSTART:${z(p.date)}`, `DTEND:${z(new Date(p.date.getTime() + 36e5))}`,
-      `SUMMARY:${PHASE_EMOJI[p.type]} ${P.name}`,
-      `DESCRIPTION:${P.desc.replace(/[,;]/g, m => '\\' + m)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n');
-  });
-  download('fases-lunares.ics', ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Calendario Lunar Agricola//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Fases lunares', ...ev, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
-  toast('Fases de los próximos 12 meses descargadas');
+  const ev = phasesBetween(from, to).map(p => ['BEGIN:VEVENT', `UID:${p.type}-${z(p.date)}@lunaverde`, `DTSTAMP:${z(new Date())}`,
+    `DTSTART:${z(p.date)}`, `DTEND:${z(new Date(p.date.getTime() + 36e5))}`, `SUMMARY:${PHASE_EMOJI[p.type]} ${PERIODS[p.type].name}`,
+    `DESCRIPTION:${PERIODS[p.type].desc.replace(/[,;]/g, m => '\\' + m)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n'));
+  download('luna-verde-fases.ics', ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Luna Verde//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Luna Verde · Fases', ...ev, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
+  toast('Fases de 12 meses descargadas');
 };
-const PHASE_EMOJI = { nueva:'🌑', creciente:'🌓', llena:'🌕', menguante:'🌗' };
 
-/* =========================================================
-   MÚSICA AMBIENTAL (Web Audio, suave)
-   ========================================================= */
+// Instalar como app (Android / Chrome)
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
+$('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').hidden = true; };
+
+/* Música ambiental */
 const music = { ctx:null, master:null, timer:null, on:false };
 function playPad(){
-  const { ctx, master } = music;
+  const { ctx, master } = music, t = ctx.currentTime;
   const chords = [[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[164.81,207.65,246.94]];
-  const chord = chords[Math.floor(Math.random()*chords.length)];
-  const t = ctx.currentTime;
-  chord.forEach((f, i) => {
+  chords[Math.floor(Math.random()*chords.length)].forEach((f, i) => {
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = i ? 'sine' : 'triangle'; o.frequency.value = f / 2; o.detune.value = (Math.random()-.5)*8;
+    o.type = i ? 'sine' : 'triangle'; o.frequency.value = f/2; o.detune.value = (Math.random()-.5)*8;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 2.5); g.gain.linearRampToValueAtTime(0, t + 7.5);
     o.connect(g).connect(master); o.start(t); o.stop(t + 8);
   });
@@ -873,13 +1134,13 @@ $('#musicBtn').onclick = () => {
     try {
       music.ctx = new (window.AudioContext || window.webkitAudioContext)();
       music.master = music.ctx.createBiquadFilter(); music.master.type = 'lowpass'; music.master.frequency.value = 900;
-      const g = music.ctx.createGain(); g.gain.value = 0.6; music.master.connect(g).connect(music.ctx.destination);
+      const g = music.ctx.createGain(); g.gain.value = .6; music.master.connect(g).connect(music.ctx.destination);
     } catch { toast('Tu navegador no soporta audio'); return; }
   }
   music.on = !music.on;
-  $('#musicBtn').setAttribute('aria-pressed', music.on);
-  if (music.on){ music.ctx.resume(); playPad(); music.timer = setInterval(playPad, 6000); toast('Música ambiental activada'); }
-  else { clearInterval(music.timer); toast('Música desactivada'); }
+  $('#musicTgl').classList.toggle('on', music.on);
+  if (music.on){ music.ctx.resume(); playPad(); music.timer = setInterval(playPad, 6000); }
+  else clearInterval(music.timer);
 };
 
 /* =========================================================
@@ -890,17 +1151,18 @@ function initStars(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let stars = [], dpr = Math.min(devicePixelRatio || 1, 2);
   function resize(){
-    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-    const n = Math.round(innerWidth * innerHeight / 9000);
-    stars = Array.from({ length:n }, () => ({ x:Math.random()*cv.width, y:Math.random()*cv.height, r:(Math.random()*1.2+.3)*dpr, p:Math.random()*Math.PI*2, s:Math.random()*.02+.005 }));
+    cv.width = innerWidth*dpr; cv.height = innerHeight*dpr;
+    stars = Array.from({ length:Math.round(innerWidth*innerHeight/6500) }, () => ({
+      x:Math.random()*cv.width, y:Math.random()*cv.height*.85, r:(Math.random()*1.1+.25)*dpr, p:Math.random()*6.3, s:Math.random()*.02+.004, g:Math.random() < .04 }));
   }
   function draw(){
     ctx.clearRect(0,0,cv.width,cv.height);
     for (const s of stars){
       s.p += s.s;
-      ctx.globalAlpha = .35 + Math.sin(s.p)*.35 + .2;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+      const a = .45 + Math.sin(s.p)*.35;
+      ctx.globalAlpha = a; ctx.fillStyle = s.g ? '#ffe7a8' : '#fff';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.g ? s.r*1.6 : s.r, 0, 6.283); ctx.fill();
+      if (s.g){ ctx.globalAlpha = a*.5; ctx.fillRect(s.x - 6*dpr, s.y - .4*dpr, 12*dpr, .8*dpr); ctx.fillRect(s.x - .4*dpr, s.y - 6*dpr, .8*dpr, 12*dpr); }
     }
     if (!reduce) requestAnimationFrame(draw);
   }
@@ -908,12 +1170,16 @@ function initStars(){
 }
 
 /* =========================================================
-   INICIO
+   INICIO DE LA APP
    ========================================================= */
-function renderAll(){ renderToday(); renderPeriods(); renderCalendar(); if ($('#dlg').open) fillDialog(); }
-applyTheme(); applyHemi(); renderFilters(); renderAll(); initStars();
-$('#tzInfo').textContent = 'Horas en ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'hora local').replace(/_/g,' ');
-setInterval(renderToday, 5*60*1000);
+applyHemi(); renderFilters();
+$('#tzInfo').textContent = 'hora de ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'tu zona').split('/').pop().replace(/_/g,' ');
+go(location.hash.slice(1) || 'inicio', false);
+initStars();
+setInterval(() => { if (state.view === 'inicio') renderHome(); }, 5*60*1000);
+// Re-render al cambiar hemisferio
+['#hemiS','#hemiN'].forEach(s => $(s).addEventListener('click', () => { renderFilters(); }));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
