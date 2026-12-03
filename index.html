@@ -1,1215 +1,919 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🌙 Calendario Lunar Agrícola</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(180deg, #0a0a1a 0%, #1a1a3e 50%, #0a0a1a 100%);
-            color: #e0e0e0;
-            min-height: 100vh;
-            padding: 20px;
-            overflow-x: hidden;
-        }
-
-        #stars-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        /* ===== HEADER ===== */
-        header {
-            text-align: center;
-            padding: 20px 0 30px;
-            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
-            margin-bottom: 25px;
-        }
-
-        header h1 {
-            font-size: 2.8rem;
-            background: linear-gradient(135deg, #f0e68c, #ffd700, #f0a500);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-size: 200% auto;
-            animation: shimmer 3s linear infinite;
-            font-weight: 700;
-        }
-
-        @keyframes shimmer {
-            0% { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-
-        header p {
-            color: #a0a0c0;
-            font-size: 1.1rem;
-            margin-top: 5px;
-        }
-
-        .header-controls {
-            margin-top: 15px;
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #c0c0e0;
-            padding: 8px 18px;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.85rem;
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 215, 0, 0.1);
-            border-color: #ffd700;
-            transform: translateY(-2px);
-        }
-
-        /* ===== CARD ===== */
-        .card {
-            background: rgba(20, 20, 50, 0.75);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 25px;
-            border: 1px solid rgba(100, 100, 200, 0.1);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            margin-bottom: 25px;
-        }
-
-        .card-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin-bottom: 18px;
-            color: #c0c0e0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .card-title .icon {
-            font-size: 1.4rem;
-        }
-
-        /* ===== CALENDARIO ===== */
-        .calendar-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding: 0 5px;
-        }
-
-        .calendar-nav .month-year {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #ffd700;
-        }
-
-        .calendar-nav button {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #c0c0e0;
-            padding: 8px 16px;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 1rem;
-        }
-
-        .calendar-nav button:hover {
-            background: rgba(255, 215, 0, 0.1);
-            border-color: #ffd700;
-        }
-
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 3px;
-        }
-
-        .calendar-header {
-            text-align: center;
-            font-size: 0.7rem;
-            color: #7070a0;
-            padding: 8px 0;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .calendar-day {
-            min-height: 80px;
-            padding: 6px;
-            border-radius: 10px;
-            background: rgba(30, 30, 60, 0.3);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            position: relative;
-            border: 1px solid transparent;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .calendar-day:hover {
-            background: rgba(50, 50, 100, 0.4);
-            transform: scale(1.02);
-            z-index: 2;
-            border-color: rgba(255, 215, 0, 0.2);
-        }
-
-        .calendar-day.today {
-            border-color: #ffd700;
-            background: rgba(255, 215, 0, 0.08);
-        }
-
-        .calendar-day .day-number {
-            font-weight: 700;
-            font-size: 1rem;
-            color: #c0c0e0;
-            margin-bottom: 3px;
-        }
-
-        .calendar-day .day-phase {
-            font-size: 0.7rem;
-            color: #9090b0;
-        }
-
-        .calendar-day .day-activities {
-            margin-top: 4px;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .calendar-day .day-activities .activity-tag {
-            font-size: 0.55rem;
-            padding: 1px 6px;
-            border-radius: 8px;
-            background: rgba(255, 215, 0, 0.1);
-            border: 1px solid rgba(255, 215, 0, 0.15);
-            color: #ffd700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .calendar-day .day-activities .activity-tag.poda { background: rgba(255, 100, 100, 0.15); border-color: rgba(255, 100, 100, 0.3); color: #ff6b6b; }
-        .calendar-day .day-activities .activity-tag.siembra { background: rgba(100, 255, 100, 0.12); border-color: rgba(100, 255, 100, 0.2); color: #51cf66; }
-        .calendar-day .day-activities .activity-tag.cosecha { background: rgba(255, 215, 0, 0.15); border-color: rgba(255, 215, 0, 0.3); color: #ffd700; }
-        .calendar-day .day-activities .activity-tag.trasplante { background: rgba(100, 150, 255, 0.12); border-color: rgba(100, 150, 255, 0.2); color: #4dabf7; }
-        .calendar-day .day-activities .activity-tag.abonar { background: rgba(200, 150, 100, 0.12); border-color: rgba(200, 150, 100, 0.2); color: #e9a97a; }
-        .calendar-day .day-activities .activity-tag.plagas { background: rgba(255, 50, 50, 0.1); border-color: rgba(255, 50, 50, 0.2); color: #ff6b6b; }
-        .calendar-day .day-activities .activity-tag.crecimiento { background: rgba(100, 255, 200, 0.1); border-color: rgba(100, 255, 200, 0.15); color: #63e6be; }
-        .calendar-day .day-activities .activity-tag.revitalizar { background: rgba(200, 100, 255, 0.1); border-color: rgba(200, 100, 255, 0.15); color: #cc9eff; }
-        .calendar-day .day-activities .activity-tag.depilacion { background: rgba(255, 200, 100, 0.08); border-color: rgba(255, 200, 100, 0.15); color: #fcc419; }
-        .calendar-day .day-activities .activity-tag.corte { background: rgba(100, 200, 255, 0.08); border-color: rgba(100, 200, 255, 0.15); color: #74c0fc; }
-
-        .calendar-day.empty {
-            background: transparent;
-            cursor: default;
-        }
-
-        .calendar-day.empty:hover {
-            transform: none;
-            border-color: transparent;
-        }
-
-        /* ===== POPUP CENTRADO ===== */
-        .popup-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(8px);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .popup-overlay.active {
-            display: flex;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        @keyframes scaleIn {
-            from { transform: scale(0.8); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .popup-content {
-            background: linear-gradient(145deg, #1a1a3e, #2a2a5a);
-            border-radius: 24px;
-            padding: 35px 40px;
-            max-width: 550px;
-            width: 90%;
-            max-height: 90vh;
-            overflow-y: auto;
-            border: 1px solid rgba(255, 215, 0, 0.2);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
-            animation: scaleIn 0.3s ease;
-            position: relative;
-        }
-
-        .popup-content .popup-close {
-            position: absolute;
-            top: 15px;
-            right: 20px;
-            background: none;
-            border: none;
-            color: #7070a0;
-            font-size: 1.8rem;
-            cursor: pointer;
-            transition: color 0.3s;
-            line-height: 1;
-        }
-
-        .popup-content .popup-close:hover {
-            color: #ff6b6b;
-        }
-
-        .popup-content .popup-date {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #ffd700;
-            margin-bottom: 5px;
-        }
-
-        .popup-content .popup-phase {
-            font-size: 1.6rem;
-            color: #c0c0e0;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .popup-content .popup-phase .phase-emoji-big {
-            font-size: 2.5rem;
-        }
-
-        .popup-content .popup-section-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #a0a0c0;
-            margin: 20px 0 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding-bottom: 8px;
-        }
-
-        .popup-content .popup-activities {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .popup-content .popup-activities .act-tag {
-            padding: 8px 18px;
-            border-radius: 12px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            background: rgba(255, 215, 0, 0.08);
-            border: 1px solid rgba(255, 215, 0, 0.15);
-            color: #ffd700;
-        }
-
-        .popup-content .popup-activities .act-tag.poda { background: rgba(255, 100, 100, 0.15); border-color: rgba(255, 100, 100, 0.3); color: #ff6b6b; }
-        .popup-content .popup-activities .act-tag.siembra { background: rgba(100, 255, 100, 0.12); border-color: rgba(100, 255, 100, 0.2); color: #51cf66; }
-        .popup-content .popup-activities .act-tag.cosecha { background: rgba(255, 215, 0, 0.15); border-color: rgba(255, 215, 0, 0.3); color: #ffd700; }
-        .popup-content .popup-activities .act-tag.trasplante { background: rgba(100, 150, 255, 0.12); border-color: rgba(100, 150, 255, 0.2); color: #4dabf7; }
-        .popup-content .popup-activities .act-tag.abonar { background: rgba(200, 150, 100, 0.12); border-color: rgba(200, 150, 100, 0.2); color: #e9a97a; }
-        .popup-content .popup-activities .act-tag.plagas { background: rgba(255, 50, 50, 0.1); border-color: rgba(255, 50, 50, 0.2); color: #ff6b6b; }
-        .popup-content .popup-activities .act-tag.crecimiento { background: rgba(100, 255, 200, 0.1); border-color: rgba(100, 255, 200, 0.15); color: #63e6be; }
-        .popup-content .popup-activities .act-tag.revitalizar { background: rgba(200, 100, 255, 0.1); border-color: rgba(200, 100, 255, 0.15); color: #cc9eff; }
-        .popup-content .popup-activities .act-tag.depilacion { background: rgba(255, 200, 100, 0.08); border-color: rgba(255, 200, 100, 0.15); color: #fcc419; }
-        .popup-content .popup-activities .act-tag.corte { background: rgba(100, 200, 255, 0.08); border-color: rgba(100, 200, 255, 0.15); color: #74c0fc; }
-
-        /* ===== BOTONES DEL POPUP ===== */
-        .popup-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .popup-buttons .btn-popup {
-            padding: 14px 20px;
-            border-radius: 14px;
-            border: none;
-            font-size: 1.1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            text-decoration: none;
-        }
-
-        .popup-buttons .btn-popup:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-        }
-
-        .popup-buttons .btn-youtube {
-            background: linear-gradient(135deg, #ff0000, #cc0000);
-            color: white;
-        }
-
-        .popup-buttons .btn-youtube:hover {
-            background: linear-gradient(135deg, #ff1a1a, #dd0000);
-        }
-
-        .popup-buttons .btn-whatsapp {
-            background: linear-gradient(135deg, #25d366, #128C7E);
-            color: white;
-        }
-
-        .popup-buttons .btn-whatsapp:hover {
-            background: linear-gradient(135deg, #30d96e, #1a9a8a);
-        }
-
-        .popup-buttons .btn-add-activity {
-            background: rgba(255, 215, 0, 0.15);
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            color: #ffd700;
-        }
-
-        .popup-buttons .btn-add-activity:hover {
-            background: rgba(255, 215, 0, 0.25);
-        }
-
-        /* ===== FASE ACTUAL ===== */
-        .current-phase {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            padding: 15px;
-            background: rgba(255, 215, 0, 0.05);
-            border-radius: 14px;
-            border: 1px solid rgba(255, 215, 0, 0.1);
-            flex-wrap: wrap;
-        }
-
-        .current-phase .phase-emoji {
-            font-size: 3rem;
-        }
-
-        .current-phase .phase-info {
-            text-align: center;
-        }
-
-        .current-phase .phase-name {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #ffd700;
-        }
-
-        .current-phase .phase-date {
-            font-size: 0.9rem;
-            color: #a0a0c0;
-        }
-
-        .current-phase .phase-recommendation {
-            font-size: 0.9rem;
-            color: #c0c0e0;
-            max-width: 300px;
-            text-align: center;
-        }
-
-        /* ===== NOTIFICACIONES ===== */
-        #notificationContainer {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 99999;
-            max-width: 350px;
-            width: 100%;
-        }
-
-        .notification {
-            background: rgba(20, 20, 50, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 14px;
-            padding: 15px 20px;
-            margin-bottom: 10px;
-            border-left: 4px solid #4a9eff;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-            animation: slideInRight 0.4s ease;
-            color: #e0e0e0;
-            cursor: pointer;
-        }
-
-        @keyframes slideInRight {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        .notification.success { border-left-color: #4caf50; }
-        .notification.warning { border-left-color: #ffd700; }
-        .notification.info { border-left-color: #4a9eff; }
-        .notification-title { font-weight: 700; font-size: 0.95rem; }
-        .notification-title.success { color: #4caf50; }
-        .notification-title.warning { color: #ffd700; }
-        .notification-title.info { color: #4a9eff; }
-        .notification-message { font-size: 0.85rem; opacity: 0.9; margin-top: 3px; }
-
-        /* ===== LEYENDA ===== */
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .legend .legend-item {
-            padding: 4px 12px;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            color: #b0b0d0;
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 768px) {
-            .calendar-day { min-height: 70px; padding: 4px; }
-            .calendar-day .day-number { font-size: 0.85rem; }
-            .calendar-day .day-activities .activity-tag { font-size: 0.45rem; padding: 1px 4px; }
-            .calendar-day .day-phase { font-size: 0.6rem; }
-            header h1 { font-size: 2rem; }
-            .current-phase { flex-direction: column; text-align: center; }
-            .popup-content { padding: 25px 20px; }
-            .popup-content .popup-date { font-size: 1.5rem; }
-            .popup-content .popup-phase { font-size: 1.2rem; }
-            .popup-content .popup-activities .act-tag { font-size: 0.95rem; padding: 6px 14px; }
-        }
-
-        @media (max-width: 480px) {
-            .calendar-grid { gap: 2px; }
-            .calendar-day { min-height: 60px; padding: 3px; }
-            .calendar-day .day-number { font-size: 0.75rem; }
-            .calendar-day .day-activities .activity-tag { font-size: 0.4rem; padding: 1px 3px; }
-            .calendar-nav .month-year { font-size: 1.1rem; }
-            .popup-content { padding: 20px 15px; }
-            .popup-content .popup-date { font-size: 1.2rem; }
-            .popup-content .popup-phase { font-size: 1rem; }
-            .popup-content .popup-activities .act-tag { font-size: 0.85rem; padding: 5px 12px; }
-            .popup-buttons .btn-popup { font-size: 0.95rem; padding: 12px 16px; }
-        }
-
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-track { background: rgba(30, 30, 60, 0.3); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 215, 0, 0.2); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 215, 0, 0.4); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Calendario Lunar Agrícola</title>
+<meta name="description" content="Calendario lunar agrícola: fases exactas de la luna, iluminación y qué sembrar, podar o cosechar cada día. Hemisferio sur y norte.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a33; --surface:rgba(22,30,58,.72); --surface-2:rgba(255,255,255,.04);
+  --border:rgba(255,255,255,.08); --text:#e8e9f3; --muted:#9aa3c7; --faint:#6b7399;
+  --accent:#f3dfa2; --accent-2:#e7b85c; --accent-ink:#1b1606;
+  --moon-lit:#f6ecd0; --moon-dark:#1d2444; --glow:rgba(246,236,208,.35);
+  --radius:18px; --shadow:0 10px 40px rgba(0,0,0,.35);
+  --c-siembra:#5fd38a; --c-raiz:#c99a5b; --c-poda:#ff7b7b; --c-cosecha:#f4c84f; --c-trasplante:#5aa9ff;
+  --c-abonar:#d3a37c; --c-plagas:#ff9f5a; --c-suelo:#a68cff; --c-semillas:#ffd88a; --c-pelo:#6fd6e8; --c-depil:#f59ad1; --c-nota:#ffffff;
+}
+[data-theme="light"]{
+  --bg:#f5f1e6; --bg2:#ebe4d2; --surface:rgba(255,255,255,.85); --surface-2:rgba(30,30,60,.04);
+  --border:rgba(30,30,60,.1); --text:#1f2340; --muted:#5a6080; --faint:#8a8fa8;
+  --accent:#7a5a12; --accent-2:#b8862a; --accent-ink:#fff;
+  --moon-lit:#fffaf0; --moon-dark:#3a4065; --glow:rgba(184,134,42,.25);
+  --shadow:0 8px 30px rgba(60,50,20,.12);
+  --c-siembra:#1f9a54; --c-raiz:#93621f; --c-poda:#d64545; --c-cosecha:#b88700; --c-trasplante:#2a74d6;
+  --c-abonar:#9a6a40; --c-plagas:#d66b1f; --c-suelo:#6b4fd6; --c-semillas:#a8800a; --c-pelo:#178ea3; --c-depil:#c2408f; --c-nota:#1f2340;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 700px at 80% -10%, var(--bg2), transparent 60%), var(--bg);
+  color:var(--text); min-height:100vh; line-height:1.45;
+  padding:clamp(12px,3vw,28px); padding-bottom:60px;
+  transition:background .4s,color .4s;
+}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+[data-theme="light"] #stars{opacity:0}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.serif{font-family:Fraunces,Georgia,serif}
+
+/* ===== Header ===== */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand p{color:var(--muted);font-size:.95rem;margin-top:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;transition:.2s;color:var(--text)}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.seg button{background:none;border:0;padding:8px 12px;font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+
+.card{background:var(--surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(16px,2.5vw,26px)}
+.card h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.15rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* ===== Hero ===== */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,4vw,40px);align-items:center;margin-bottom:20px}
+.hero-moon{width:clamp(130px,22vw,190px);aspect-ratio:1;filter:drop-shadow(0 0 40px var(--glow))}
+.hero-moon svg{width:100%;height:100%}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;color:var(--faint);font-weight:600}
+.hero h2{font-family:Fraunces,Georgia,serif;font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:600;margin:4px 0 2px;line-height:1.1}
+.hero .sub{color:var(--muted);font-size:.95rem}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0}
+.stat b{display:block;font-size:1.35rem;font-weight:700;color:var(--accent)}
+.stat span{font-size:.75rem;color:var(--muted)}
+.today-acts{display:flex;flex-wrap:wrap;gap:6px}
+.next-phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.np{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.2s;text-align:left}
+.np:hover{border-color:var(--accent)}
+.np svg{width:30px;height:30px;flex:none}
+.np b{display:block;font-size:.82rem}
+.np small{color:var(--muted);font-size:.74rem;display:block}
+.np em{font-style:normal;color:var(--accent);font-size:.72rem;font-weight:600}
+
+/* ===== Chips ===== */
+.chip{--c:var(--accent);display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.8rem;font-weight:500;
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);color:var(--c)}
+[data-theme="light"] .chip{background:color-mix(in srgb,var(--c) 10%,transparent)}
+a.chip{text-decoration:none}
+a.chip:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:20px}
+
+/* ===== Filtros ===== */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filters .lbl{font-size:.8rem;color:var(--muted);align-self:center;margin-right:4px}
+.fchip{border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:5px 11px;font-size:.78rem;color:var(--muted);transition:.2s}
+.fchip:hover{color:var(--text)}
+.fchip[aria-pressed="true"]{--c:var(--accent);color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:600}
+
+/* ===== Calendario ===== */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.cal-nav h3{font-family:Fraunces,Georgia,serif;font-size:clamp(1.3rem,3vw,1.7rem);font-weight:600;text-transform:capitalize}
+.cal-nav .arrows{display:flex;gap:6px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);display:grid;place-items:center;font-size:1rem;transition:.2s;color:var(--text)}
+.icon-btn:hover{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{text-align:center;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600;padding:4px 0}
+.day{position:relative;min-height:104px;border-radius:14px;padding:7px;background:var(--surface-2);border:1px solid transparent;
+  display:flex;flex-direction:column;gap:3px;text-align:left;transition:transform .15s,border-color .2s,background .2s,opacity .2s;color:var(--text)}
+.day:hover{border-color:color-mix(in srgb,var(--accent) 50%,transparent);transform:translateY(-2px)}
+.day.blank{background:none;pointer-events:none}
+.day .num{font-weight:700;font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
+.day .num small{font-weight:500;font-size:.66rem;color:var(--faint)}
+.day .m{width:26px;height:26px}
+.day .ev{font-size:.64rem;font-weight:700;color:var(--accent);line-height:1.15}
+.day .tags{display:flex;flex-direction:column;gap:2px;margin-top:auto}
+.day .tag{font-size:.62rem;padding:1px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.day .dots{display:none;gap:3px;flex-wrap:wrap;margin-top:auto}
+.day .dot{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.day.today{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.day.today .num>span{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 6px}
+.day.event{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.day.has-note::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--c-nota);box-shadow:0 0 0 2px var(--bg)}
+.grid.filtering .day:not(.blank):not(.match){opacity:.28}
+.grid.filtering .day.match{border-color:var(--fc);background:color-mix(in srgb,var(--fc) 12%,transparent)}
+.cal-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:.78rem;color:var(--faint)}
+
+/* ===== Side ===== */
+.periods{display:flex;flex-direction:column;gap:12px}
+.period{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.period svg{width:34px;height:34px}
+.period b{font-size:.88rem;display:block}
+.period p{font-size:.78rem;color:var(--muted)}
+.sow-list{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:.75rem;color:var(--faint);margin-top:10px}
+
+/* ===== Dialog ===== */
+dialog{border:none;padding:0;background:transparent;color:var(--text);max-width:min(560px,94vw);width:100%;margin:auto}
+dialog::backdrop{background:rgba(5,8,20,.6);backdrop-filter:blur(6px)}
+dialog[open] .sheet{animation:pop .25s ease}
+@keyframes pop{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.sheet{background:linear-gradient(160deg,var(--bg2),var(--bg));border:1px solid var(--border);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.5);
+  padding:22px;max-height:90vh;overflow:auto}
+.sheet-head{display:flex;gap:16px;align-items:center}
+.sheet-head svg{width:84px;height:84px;flex:none;filter:drop-shadow(0 0 20px var(--glow))}
+.sheet-head h3{font-family:Fraunces,Georgia,serif;font-size:1.5rem;font-weight:600;line-height:1.15}
+.sheet-head h3::first-letter{text-transform:uppercase}
+.sheet-head p{color:var(--muted);font-size:.88rem}
+.sheet-head .x{margin-left:auto;align-self:flex-start}
+.sheet-nav{display:flex;gap:6px}
+.sec{margin-top:18px}
+.sec h4{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);margin-bottom:8px;font-weight:600}
+.acts{display:flex;flex-direction:column;gap:6px}
+.act{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);text-decoration:none;color:var(--text);transition:.2s}
+.act:hover{border-color:var(--c)}
+.act i{font-style:normal;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);flex:none}
+.act span{flex:1;font-size:.9rem}
+.act small{color:var(--muted);font-size:.72rem;display:block}
+.act .yt{flex:none;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.notes{display:flex;flex-direction:column;gap:6px}
+.note-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-size:.9rem}
+.note-item span{flex:1;word-break:break-word}
+.note-item button{background:none;border:0;color:var(--faint);font-size:1rem;padding:2px 6px;border-radius:6px}
+.note-item button:hover{color:var(--c-poda)}
+.add-note{display:flex;gap:8px;margin-top:8px}
+.add-note input{flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;font-size:.9rem}
+.add-note input:focus{outline:none;border-color:var(--accent)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:10px 14px;font-weight:600;font-size:.88rem}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.share a,.share button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;font-weight:600;font-size:.88rem;text-decoration:none;border:0}
+.wa{background:#25d366;color:#06281a}
+.cp{background:var(--surface-2);border:1px solid var(--border)!important;color:var(--text)}
+
+/* ===== Toast ===== */
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.88rem;font-weight:500;box-shadow:var(--shadow);animation:toast .3s ease}
+@keyframes toast{from{transform:translateY(10px);opacity:0}}
+
+footer{text-align:center;color:var(--faint);font-size:.78rem;margin-top:28px}
+
+/* ===== Responsive ===== */
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr}
+  .side{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .hero{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .stats,.today-acts{justify-content:center}
+  .next-phases{grid-template-columns:repeat(2,1fr);width:100%}
+  .side{grid-template-columns:1fr}
+  .grid{gap:4px}
+  .day{min-height:68px;padding:5px;border-radius:10px}
+  .day .tags{display:none}
+  .day .dots{display:flex}
+  .day .m{width:20px;height:20px}
+  .day .num{font-size:.82rem}
+  .day .num small{display:none}
+  .day .ev{font-size:.55rem}
+  .day.has-note::after{top:6px;right:6px;width:6px;height:6px}
+  .top{justify-content:center;text-align:center}
+  .toolbar{justify-content:center}
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 14px;padding:0 16px 4px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .fchip,.filters .lbl{flex:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  #stars,.toolbar,.filters,.side,.hero,.cal-nav .arrows,footer{display:none!important}
+  .card{box-shadow:none;border:0;background:none}
+  .layout{display:block}
+  .day{border:1px solid #ccc;min-height:90px}
+}
+</style>
 </head>
 <body>
-    <canvas id="stars-canvas"></canvas>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="toasts" role="status" aria-live="polite"></div>
 
-    <div id="notificationContainer"></div>
-
-    <div class="container">
-        <header>
-            <h1>🌙 Calendario Lunar Agrícola</h1>
-            <p>📅 Planifica tus siembras, podas y cosechas según la luna</p>
-            <div class="header-controls">
-                <button class="btn-secondary" onclick="goToday()">📍 Hoy</button>
-                <button class="btn-secondary" onclick="toggleTheme()">🌓 Tema</button>
-                <button class="btn-secondary" onclick="toggleMusic()">🎵 Música</button>
-                <button class="btn-secondary" onclick="exportCalendar()">💾 Exportar</button>
-                <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📂 Importar</button>
-                <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importCalendar(event)">
-            </div>
-        </header>
-
-        <!-- ===== FASE ACTUAL ===== -->
-        <div class="card">
-            <div class="card-title">
-                <span class="icon">🌙</span> Fase Lunar Actual
-            </div>
-            <div class="current-phase" id="currentPhase">
-                <div class="phase-emoji" id="phaseEmoji">🌕</div>
-                <div class="phase-info">
-                    <div class="phase-name" id="phaseName">Luna Llena</div>
-                    <div class="phase-date" id="phaseDate">Cargando...</div>
-                </div>
-                <div class="phase-recommendation" id="phaseRecommendation">
-                    🌱 Momento ideal para cosechar y recolectar semillas
-                </div>
-            </div>
-        </div>
-
-        <!-- ===== CALENDARIO ===== -->
-        <div class="card">
-            <div class="calendar-nav">
-                <button id="prevMonth">◀</button>
-                <span class="month-year" id="monthYear">Agosto 2026</span>
-                <button id="nextMonth">▶</button>
-            </div>
-
-            <div class="calendar-grid" id="calendarGrid"></div>
-        </div>
-
-        <!-- ===== LEYENDA ===== -->
-        <div class="card">
-            <div class="card-title">
-                <span class="icon">📖</span> Leyenda de Actividades
-            </div>
-            <div class="legend">
-                <span class="legend-item" style="color:#ffd700;">🌱 Siembra</span>
-                <span class="legend-item" style="color:#ff6b6b;">✂️ Poda</span>
-                <span class="legend-item" style="color:#51cf66;">🍅 Cosecha</span>
-                <span class="legend-item" style="color:#4dabf7;">🔄 Trasplante</span>
-                <span class="legend-item" style="color:#e9a97a;">🧪 Abonar</span>
-                <span class="legend-item" style="color:#ff6b6b;">🐛 Control de plagas</span>
-                <span class="legend-item" style="color:#63e6be;">📈 Crecimiento</span>
-                <span class="legend-item" style="color:#cc9eff;">💪 Revitalizar</span>
-                <span class="legend-item" style="color:#fcc419;">🧴 Depilación</span>
-                <span class="legend-item" style="color:#74c0fc;">💇 Corte de pelo</span>
-            </div>
-        </div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Calendario Lunar <span>Agrícola</span></h1>
+      <p>Siembra, poda y cosecha al ritmo de la luna</p>
     </div>
-
-    <!-- ===== POPUP CENTRADO ===== -->
-    <div class="popup-overlay" id="popupOverlay" onclick="closePopup(event)">
-        <div class="popup-content" onclick="event.stopPropagation()">
-            <button class="popup-close" onclick="closePopup()">✕</button>
-            
-            <div class="popup-date" id="popupDate">1 de Agosto 2026</div>
-            <div class="popup-phase">
-                <span class="phase-emoji-big" id="popupPhaseEmoji">🌕</span>
-                <span id="popupPhaseName">Luna Llena</span>
-            </div>
-
-            <div class="popup-section-title">📋 Actividades recomendadas</div>
-            <div class="popup-activities" id="popupActivities">
-                <span class="act-tag">🌱 Siembra</span>
-                <span class="act-tag poda">✂️ Poda</span>
-            </div>
-
-            <div class="popup-buttons">
-                <a href="#" class="btn-popup btn-youtube" id="popupYoutubeBtn" target="_blank">
-                    ▶️ Ver video en YouTube
-                </a>
-                <a href="#" class="btn-popup btn-whatsapp" id="popupWhatsappBtn" target="_blank">
-                    💬 Enviar sugerencia por WhatsApp
-                </a>
-                <button class="btn-popup btn-add-activity" onclick="addCustomActivityFromPopup()">
-                    ➕ Agregar actividad personalizada
-                </button>
-            </div>
-        </div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Hemisferio">
+        <button id="hemiS" type="button" title="Hemisferio sur">Sur</button>
+        <button id="hemiN" type="button" title="Hemisferio norte">Norte</button>
+      </div>
+      <button class="btn" id="themeBtn" type="button" aria-label="Cambiar tema">🌓</button>
+      <button class="btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Música ambiental">🎵</button>
+      <button class="btn" id="icsBtn" type="button" title="Agregar fases a Google Calendar, Apple o Outlook">📅 Fases .ics</button>
+      <button class="btn" id="exportBtn" type="button" title="Respaldar mis notas">💾</button>
+      <button class="btn" id="importBtn" type="button" title="Restaurar notas">📂</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
+  </header>
 
-    <script>
-        // ============================================
-        // CONFIGURACIÓN
-        // ============================================
-        const MOON_PHASES = [
-            { name: 'Luna Nueva', emoji: '🌑', days: 0 },
-            { name: 'Cuarto Creciente', emoji: '🌒', days: 7.4 },
-            { name: 'Luna Llena', emoji: '🌕', days: 14.8 },
-            { name: 'Cuarto Menguante', emoji: '🌘', days: 22.1 }
-        ];
+  <!-- HOY -->
+  <section class="card hero" aria-labelledby="todayTitle">
+    <div class="hero-moon" id="heroMoon"></div>
+    <div>
+      <div class="eyebrow" id="todayDate">Hoy</div>
+      <h2 id="todayTitle">—</h2>
+      <div class="sub" id="todaySub"></div>
+      <div class="stats">
+        <div class="stat"><b id="stIllum">—</b><span>iluminada</span></div>
+        <div class="stat"><b id="stAge">—</b><span>días de lunación</span></div>
+        <div class="stat"><b id="stNext">—</b><span id="stNextLbl">próxima fase</span></div>
+      </div>
+      <div class="today-acts" id="todayActs"></div>
+      <div class="next-phases" id="nextPhases"></div>
+    </div>
+  </section>
 
-        // ============================================
-        // VIDEOS DE YOUTUBE POR ACTIVIDAD
-        // ============================================
-        const YOUTUBE_VIDEOS = {
-            'siembra': 'https://www.youtube.com/results?search_query=como+sembrar+plantas+en+agosto',
-            'poda': 'https://www.youtube.com/results?search_query=como+poda+plantas+frutales',
-            'cosecha': 'https://www.youtube.com/results?search_query=como+cosechar+plantas',
-            'trasplante': 'https://www.youtube.com/results?search_query=como+trasplantar+plantas',
-            'abonar': 'https://www.youtube.com/results?search_query=como+abonar+plantas+organico',
-            'plagas': 'https://www.youtube.com/results?search_query=control+de+plagas+en+plantas',
-            'crecimiento': 'https://www.youtube.com/results?search_query=como+acelerar+crecimiento+plantas',
-            'revitalizar': 'https://www.youtube.com/results?search_query=como+revitalizar+plantas',
-            'depilacion': 'https://www.youtube.com/results?search_query=depilacion+lunar+calendario',
-            'corte': 'https://www.youtube.com/results?search_query=corte+de+pelo+fase+lunar'
-        };
+  <div class="layout">
+    <!-- CALENDARIO -->
+    <section class="card" aria-label="Calendario">
+      <div class="cal-nav">
+        <h3 id="monthTitle">—</h3>
+        <div class="arrows">
+          <button class="icon-btn" id="prev" type="button" aria-label="Mes anterior">‹</button>
+          <button class="btn" id="todayBtn" type="button">Hoy</button>
+          <button class="icon-btn" id="next" type="button" aria-label="Mes siguiente">›</button>
+        </div>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Resaltar días para"></div>
+      <div class="grid" id="grid"></div>
+      <div class="cal-foot">
+        <span>Toca un día para ver detalles y agregar notas · ← → cambian de mes</span>
+        <span id="tzInfo"></span>
+      </div>
+    </section>
 
-        // ============================================
-        // ACTIVIDADES POR FASE LUNAR
-        // ============================================
-        const ACTIVITIES_BY_PHASE = {
-            'Luna Nueva': {
-                emoji: '🌑',
-                activities: ['Siembra de plantas de raíz', 'Poda', 'Corte de pelo'],
-                recommendation: 'Ideal para sembrar raíces y podar'
-            },
-            'Cuarto Creciente': {
-                emoji: '🌒',
-                activities: ['Siembra de plantas de fruto', 'Crecimiento', 'Corte de pelo'],
-                recommendation: 'Perfecto para siembra de frutos y crecimiento'
-            },
-            'Luna Llena': {
-                emoji: '🌕',
-                activities: ['Trasplante de plantas con flor', 'Siembra de plantas de hoja', 'Poda'],
-                recommendation: 'Momento para cosechar y trasplantar'
-            },
-            'Cuarto Menguante': {
-                emoji: '🌘',
-                activities: ['Control de plagas', 'Siembra de plantas de raíz', 'Trasplante', 'Depilación', 'Corte de pelo', 'Revitalizar'],
-                recommendation: 'Ideal para control de plagas y trasplantes'
-            }
-        };
+    <aside class="side">
+      <section class="card">
+        <h2>🌗 Las cuatro lunas</h2>
+        <div class="periods" id="periods"></div>
+      </section>
+      <section class="card">
+        <h2 id="sowTitle">🌱 Qué sembrar</h2>
+        <div class="sow-list" id="sowList"></div>
+        <p class="note" id="sowNote"></p>
+      </section>
+    </aside>
+  </div>
 
-        // ============================================
-        // ESTADO
-        // ============================================
-        let currentMonth = new Date().getMonth();
-        let currentYear = new Date().getFullYear();
-        let currentTheme = localStorage.getItem('lunarTheme') || 'dark';
-        let isMusicPlaying = false;
-        let audioCtx = null;
-        let musicInterval = null;
-        let audioInitialized = false;
-        let customActivities = JSON.parse(localStorage.getItem('lunarCustomActivities')) || {};
-        let popupData = null;
+  <footer>
+    Fases calculadas astronómicamente (algoritmo de Meeus) en tu zona horaria. Las recomendaciones siguen la tradición agrícola lunar.
+  </footer>
+</div>
 
-        // ============================================
-        // ESTRELLAS
-        // ============================================
-        function initStars() {
-            const canvas = document.getElementById('stars-canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+<!-- DETALLE DEL DÍA -->
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div id="dlgMoon"></div>
+      <div>
+        <h3 id="dlgTitle">—</h3>
+        <p id="dlgSub"></p>
+      </div>
+      <button class="icon-btn x" type="button" id="dlgClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="sec">
+      <h4>Recomendado para este día</h4>
+      <div class="acts" id="dlgActs"></div>
+    </div>
+    <div class="sec">
+      <h4>Mis notas</h4>
+      <div class="notes" id="dlgNotes"></div>
+      <form class="add-note" id="noteForm">
+        <input id="noteInput" type="text" maxlength="120" placeholder="Ej: sembré zanahorias en el bancal 2" aria-label="Nueva nota" autocomplete="off">
+        <button class="btn-primary" type="submit">Agregar</button>
+      </form>
+    </div>
+    <div class="share">
+      <a class="wa" id="dlgWa" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <button class="cp" id="dlgCopy" type="button">🔗 Copiar</button>
+    </div>
+    <div class="sheet-nav" style="justify-content:space-between;margin-top:14px">
+      <button class="btn" type="button" id="dlgPrev">‹ Día anterior</button>
+      <button class="btn" type="button" id="dlgNext">Día siguiente ›</button>
+    </div>
+  </div>
+</dialog>
 
-            const stars = [];
-            for (let i = 0; i < 120; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    radius: Math.random() * 1.5 + 0.5,
-                    speed: Math.random() * 0.01 + 0.005,
-                    opacity: Math.random() * 0.8 + 0.2
-                });
-            }
+<script>
+/* =========================================================
+   ASTRONOMÍA  (Meeus, "Astronomical Algorithms", cap. 49)
+   ========================================================= */
+const RAD = Math.PI / 180;
+const SYNODIC = 29.530588861;
+const DAY_MS = 864e5;
 
-            function drawStars() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                stars.forEach(star => {
-                    ctx.beginPath();
-                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
-                    ctx.fill();
-                    star.y += star.speed;
-                    if (star.y > canvas.height) {
-                        star.y = 0;
-                        star.x = Math.random() * canvas.width;
-                    }
-                });
-                requestAnimationFrame(drawStars);
-            }
-            drawStars();
+function jdToDate(jd){ return new Date((jd - 2440587.5) * DAY_MS); }
 
-            window.addEventListener('resize', () => {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            });
+/** Instante de la fase k (entero=nueva, .25=creciente, .5=llena, .75=menguante) */
+function phaseInstant(k){
+  const T = k / 1236.85, T2 = T*T, T3 = T2*T, T4 = T3*T;
+  let jde = 2451550.09766 + 29.530588861*k + 0.00015437*T2 - 0.000000150*T3 + 0.00000000073*T4;
+  const E = 1 - 0.002516*T - 0.0000074*T2;
+  const M  = (2.5534 + 29.10535670*k - 0.0000014*T2 - 0.00000011*T3) * RAD;
+  const Mp = (201.5643 + 385.81693528*k + 0.0107582*T2 + 0.00001238*T3 - 0.000000058*T4) * RAD;
+  const F  = (160.7108 + 390.67050284*k - 0.0016118*T2 - 0.00000227*T3 + 0.000000011*T4) * RAD;
+  const Om = (124.7746 - 1.56375588*k + 0.0020672*T2 + 0.00000215*T3) * RAD;
+  const s = Math.sin, c = Math.cos;
+  const frac = ((k % 1) + 1) % 1;
+  let corr;
+  if (frac === 0 || frac === 0.5){
+    const n = frac === 0;
+    corr = (n ? -0.40720 : -0.40614)*s(Mp) + (n ? 0.17241 : 0.17302)*E*s(M)
+      + (n ? 0.01608 : 0.01614)*s(2*Mp) + (n ? 0.01039 : 0.01043)*s(2*F)
+      + (n ? 0.00739 : 0.00734)*E*s(Mp-M) - (n ? 0.00514 : 0.00515)*E*s(Mp+M)
+      + (n ? 0.00208 : 0.00209)*E*E*s(2*M) - 0.00111*s(Mp-2*F) - 0.00057*s(Mp+2*F)
+      + 0.00056*E*s(2*Mp+M) - 0.00042*s(3*Mp) + 0.00042*E*s(M+2*F)
+      + 0.00038*E*s(M-2*F) - 0.00024*E*s(2*Mp-M) - 0.00017*s(Om)
+      - 0.00007*s(Mp+2*M) + 0.00004*s(2*Mp-2*F) + 0.00004*s(3*M) + 0.00003*s(Mp+M-2*F);
+  } else {
+    corr = -0.62801*s(Mp) + 0.17172*E*s(M) - 0.01183*E*s(Mp+M) + 0.00862*s(2*Mp)
+      + 0.00804*s(2*F) + 0.00454*E*s(Mp-M) + 0.00204*E*E*s(2*M) - 0.00180*s(Mp-2*F)
+      - 0.00070*s(Mp+2*F) - 0.00040*s(3*Mp) - 0.00034*E*s(2*Mp-M) + 0.00032*E*s(M+2*F)
+      + 0.00032*E*s(M-2*F) - 0.00028*E*E*s(Mp+2*M) + 0.00027*E*s(2*Mp+M) - 0.00017*s(Om);
+    const W = 0.00306 - 0.00038*E*c(M) + 0.00034*c(Mp) - 0.00002*c(Mp-M) + 0.00002*c(Mp+M) + 0.00002*c(2*F);
+    corr += frac === 0.25 ? W : -W;
+  }
+  jde += corr;
+  return jdToDate(jde - 69/86400); // TT → UT (ΔT ≈ 69 s)
+}
+
+const PHASE_KEYS = ['nueva','creciente','llena','menguante'];
+const phaseCache = new Map();
+/** Fases principales entre dos fechas (con margen) */
+function phasesBetween(from, to){
+  const key = from.getTime()+'|'+to.getTime();
+  if (phaseCache.has(key)) return phaseCache.get(key);
+  const yrs = (from.getTime() - Date.UTC(2000,0,6)) / (365.25*DAY_MS);
+  let k = Math.floor(yrs * 12.3685) - 1;
+  const out = [];
+  for (;; k += 0.25){
+    const d = phaseInstant(k);
+    if (d > to) break;
+    if (d >= from) out.push({ date:d, type:PHASE_KEYS[Math.round(((k%1)+1)%1*4)%4], k });
+  }
+  phaseCache.set(key, out);
+  return out;
+}
+
+/** Fracción iluminada (método de SunCalc / Meeus cap. 48 simplificado) */
+function illumination(date){
+  const d = date.getTime()/DAY_MS - 0.5 + 2440588 - 2451545;
+  const e = RAD*23.4397;
+  const ra = (l,b)=>Math.atan2(Math.sin(l)*Math.cos(e) - Math.tan(b)*Math.sin(e), Math.cos(l));
+  const dec = (l,b)=>Math.asin(Math.sin(b)*Math.cos(e) + Math.cos(b)*Math.sin(e)*Math.sin(l));
+  const Ms = RAD*(357.5291 + 0.98560028*d);
+  const Ls = Ms + RAD*(1.9148*Math.sin(Ms) + 0.02*Math.sin(2*Ms) + 0.0003*Math.sin(3*Ms)) + RAD*102.9372 + Math.PI;
+  const sun = { ra:ra(Ls,0), dec:dec(Ls,0) };
+  const L = RAD*(218.316 + 13.176396*d), M = RAD*(134.963 + 13.064993*d), F = RAD*(93.272 + 13.229350*d);
+  const l = L + RAD*6.289*Math.sin(M), b = RAD*5.128*Math.sin(F), dist = 385001 - 20905*Math.cos(M);
+  const moon = { ra:ra(l,b), dec:dec(l,b) };
+  const sdist = 149598000;
+  const phi = Math.acos(Math.sin(sun.dec)*Math.sin(moon.dec) + Math.cos(sun.dec)*Math.cos(moon.dec)*Math.cos(sun.ra - moon.ra));
+  const inc = Math.atan2(sdist*Math.sin(phi), dist - sdist*Math.cos(phi));
+  return (1 + Math.cos(inc)) / 2;
+}
+
+/** Estado lunar para un instante */
+function moonState(date){
+  const list = phasesBetween(new Date(date.getTime() - 40*DAY_MS), new Date(date.getTime() + 40*DAY_MS));
+  let last = null, next = null, lastNew = null;
+  for (const p of list){
+    if (p.date <= date){ last = p; if (p.type === 'nueva') lastNew = p; }
+    else if (!next) next = p;
+  }
+  const age = (date - lastNew.date) / DAY_MS;
+  return { period:last.type, last, next, age, illum:illumination(date), waxing: age < SYNODIC/2 };
+}
+
+/* =========================================================
+   DATOS AGRÍCOLAS
+   ========================================================= */
+const CATS = {
+  siembra:   { icon:'🌱', color:'--c-siembra',   label:'Sembrar hojas y frutos', short:'Siembra', q:'como sembrar hortalizas huerto' },
+  raiz:      { icon:'🥕', color:'--c-raiz',      label:'Sembrar raíces y bulbos', short:'Raíces', q:'como sembrar zanahoria papa ajo cebolla' },
+  trasplante:{ icon:'🪴', color:'--c-trasplante',label:'Trasplantar', q:'como trasplantar plantas huerto' },
+  poda:      { icon:'✂️', color:'--c-poda',      label:'Podar', q:'como podar frutales' },
+  cosecha:   { icon:'🧺', color:'--c-cosecha',   label:'Cosechar', q:'cuando cosechar hortalizas' },
+  semillas:  { icon:'🌾', color:'--c-semillas',  label:'Guardar semillas', short:'Semillas', q:'como guardar semillas de hortalizas' },
+  abonar:    { icon:'🧪', color:'--c-abonar',    label:'Abonar', q:'abono organico casero huerto' },
+  plagas:    { icon:'🐛', color:'--c-plagas',    label:'Control de plagas', short:'Plagas', q:'control de plagas organico huerto' },
+  suelo:     { icon:'⛏️', color:'--c-suelo',     label:'Preparar suelo y desmalezar', short:'Suelo', q:'como preparar la tierra para sembrar' },
+  pelo:      { icon:'💇', color:'--c-pelo',      label:'Corte de pelo', q:'corte de pelo segun la luna' },
+  depil:     { icon:'🪒', color:'--c-depil',     label:'Depilación', q:'depilacion calendario lunar' },
+};
+
+const PERIODS = {
+  nueva:     { name:'Luna Nueva',       short:'Nueva',     desc:'La savia baja a la raíz. Momento de descanso: prepara la tierra, desmaleza y controla plagas.',
+               acts:[['suelo'],['plagas'],['poda','Poda de limpieza'],['depil','Depilación (vuelve más lento)']] },
+  creciente: { name:'Cuarto Creciente', short:'Creciente', desc:'La savia sube. Siembra y trasplanta lo que crece sobre la tierra: hojas, frutos y flores.',
+               acts:[['siembra'],['trasplante'],['abonar','Abono foliar'],['pelo','Corte de pelo (crece más rápido)']] },
+  llena:     { name:'Luna Llena',       short:'Llena',     desc:'Máxima savia en hojas y frutos. Cosecha lo que se consume fresco y recolecta semillas.',
+               acts:[['cosecha','Cosechar frutos y hojas'],['semillas'],['trasplante'],['siembra','Siembra de hojas']] },
+  menguante: { name:'Cuarto Menguante', short:'Menguante', desc:'La savia desciende. Siembra raíces y bulbos, poda, abona el suelo y cosecha para guardar.',
+               acts:[['raiz'],['poda'],['abonar','Abonar el suelo'],['cosecha','Cosechar para almacenar'],['pelo','Corte de pelo (fortalece)']] },
+};
+
+// Siembra orientativa por mes (hemisferio sur; el norte se desplaza 6 meses)
+const SOW_SOUTH = [
+  ['Lechuga','Acelga','Zanahoria','Betarraga','Poroto verde','Rabanito'],
+  ['Repollo','Coliflor','Brócoli','Lechuga','Espinaca','Zanahoria'],
+  ['Haba','Arveja','Espinaca','Rabanito','Cebolla','Lechuga'],
+  ['Ajo','Haba','Arveja','Lechuga de invierno','Rabanito','Cilantro'],
+  ['Ajo','Haba','Arveja','Cebolla','Espinaca'],
+  ['Ajo','Haba','Arveja','Frutales a raíz desnuda'],
+  ['Cebolla','Lechuga','Almácigos de tomate y pimentón (protegidos)','Plantación de frutales'],
+  ['Almácigos de tomate, pimentón y berenjena','Papa temprana','Acelga','Lechuga'],
+  ['Tomate','Zapallo','Pepino','Poroto','Maíz','Papa'],
+  ['Tomate','Maíz','Poroto','Zapallo','Melón','Sandía','Albahaca'],
+  ['Poroto','Maíz','Pepino','Zapallo italiano','Albahaca','Lechuga'],
+  ['Lechuga','Poroto','Zanahoria','Betarraga','Acelga','Albahaca'],
+];
+
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DOW = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+/* =========================================================
+   ESTADO Y ALMACENAMIENTO
+   ========================================================= */
+const store = {
+  get(k, def){ try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch { return def; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const pad = n => String(n).padStart(2,'0');
+const isoKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+function guessHemisphere(){
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/^(America\/(Santiago|Punta_Arenas|Argentina|Buenos_Aires|Montevideo|Asuncion|Sao_Paulo|La_Paz|Lima|Cordoba|Mendoza)|Australia|Pacific\/(Auckland|Chatham|Easter|Fiji)|Africa\/(Johannesburg|Maputo|Harare|Windhoek))/.test(tz)) return 'S';
+  } catch {}
+  return 'N';
+}
+
+// Migración de notas de la versión anterior (mes con índice 0, sin ceros)
+function loadNotes(){
+  let notes = store.get('lunarNotes_v3', null);
+  if (!notes){
+    notes = {};
+    const old = store.get('lunarCustomActivities', {});
+    for (const [k, arr] of Object.entries(old || {})){
+      const m = k.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m && Array.isArray(arr)) notes[isoKey(new Date(+m[1], +m[2], +m[3]))] = arr.map(String);
+    }
+    store.set('lunarNotes_v3', notes);
+  }
+  return notes;
+}
+
+const state = {
+  month: new Date().getMonth(),
+  year: new Date().getFullYear(),
+  hemi: store.get('lunarHemi', null) || guessHemisphere(),
+  theme: store.get('lunarTheme2', null) || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'),
+  filter: null,
+  notes: loadNotes(),
+  dlgDate: null,
+};
+
+/* =========================================================
+   DIBUJO DE LA LUNA (SVG)
+   ========================================================= */
+let svgId = 0;
+function moonSVG(illum, waxing, opts = {}){
+  const r = 50, cx = 50, cy = 50;
+  // En el hemisferio sur la luna creciente se ilumina por la izquierda
+  const litRight = state.hemi === 'N' ? waxing : !waxing;
+  const rx = Math.abs(1 - 2*illum) * r;
+  const crescent = illum < 0.5;
+  const path = `M${cx},${cy-r} A${r},${r} 0 0 1 ${cx},${cy+r} A${rx},${r} 0 0 ${crescent ? 0 : 1} ${cx},${cy-r}Z`;
+  const id = 'mg' + (++svgId);
+  const flip = litRight ? '' : ` transform="translate(100 0) scale(-1 1)"`;
+  const detail = opts.detail ? `
+    <g opacity=".10" fill="#000">
+      <circle cx="38" cy="36" r="9"/><circle cx="62" cy="58" r="12"/><circle cx="44" cy="68" r="6"/><circle cx="66" cy="30" r="5"/><circle cx="30" cy="56" r="4"/>
+    </g>` : '';
+  return `<svg viewBox="-2 -2 104 104" aria-hidden="true" class="${opts.cls||''}">
+    <defs>
+      <radialGradient id="${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="var(--moon-lit)"/><stop offset="1" stop-color="color-mix(in srgb,var(--moon-lit) 78%,#b9a77a)"/></radialGradient>
+      <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath>
+    </defs>
+    <circle cx="50" cy="50" r="50" fill="var(--moon-dark)"/>
+    ${illum > 0.995 ? `<circle cx="50" cy="50" r="50" fill="url(#${id})"/>` : illum < 0.005 ? '' : `<path d="${path}" fill="url(#${id})"${flip}/>`}
+    <g clip-path="url(#${id}c)">${detail}</g>
+    <circle cx="50" cy="50" r="49.5" fill="none" stroke="rgba(255,255,255,.12)"/>
+  </svg>`;
+}
+const PHASE_ICON = { nueva:[0,true], creciente:[0.5,true], llena:[1,true], menguante:[0.5,false] };
+const phaseIcon = t => moonSVG(PHASE_ICON[t][0], PHASE_ICON[t][1]);
+
+/* =========================================================
+   UTILIDADES DE UI
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = d => d.toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' });
+const fmtDay = d => d.toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' });
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+function chip(catKey, label){
+  const c = CATS[catKey];
+  return `<span class="chip" style="--c:var(${c.color})">${c.icon} ${esc(label || c.label)}</span>`;
+}
+
+/** Información de un día local */
+function dayInfo(date){
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const end = new Date(start.getTime() + DAY_MS);
+  const noon = new Date(start.getTime() + DAY_MS/2);
+  const ms = moonState(noon);
+  const event = phasesBetween(new Date(start.getTime() - 40*DAY_MS), new Date(end.getTime() + 40*DAY_MS))
+    .find(p => p.date >= start && p.date < end) || null;
+  // Si la fase cambia este día, el período del día es la nueva fase
+  const period = event ? event.type : ms.period;
+  return { date:start, ...ms, period, event, acts: PERIODS[period].acts, notes: state.notes[isoKey(start)] || [] };
+}
+
+/* =========================================================
+   RENDER: HOY
+   ========================================================= */
+function renderToday(){
+  const now = new Date();
+  const ms = moonState(now);
+  const info = dayInfo(now);
+  const P = PERIODS[ms.period];
+  $('#heroMoon').innerHTML = moonSVG(ms.illum, ms.waxing, { detail:true });
+  $('#todayDate').textContent = now.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  $('#todayTitle').textContent = P.name;
+  $('#todaySub').textContent = (ms.waxing ? 'Luna creciendo' : 'Luna decreciendo') + ' · ' + P.desc;
+  $('#stIllum').textContent = Math.round(ms.illum*100) + '%';
+  $('#stAge').textContent = ms.age.toFixed(1);
+  const left = (ms.next.date - now) / DAY_MS;
+  $('#stNext').textContent = left < 1 ? Math.round(left*24) + ' h' : left.toFixed(1) + ' d';
+  $('#stNextLbl').textContent = 'para ' + PERIODS[ms.next.type].name.toLowerCase();
+  $('#todayActs').innerHTML = info.acts.map(([k,l]) => chip(k,l)).join('');
+
+  const upcoming = phasesBetween(new Date(now.getTime() - 40*DAY_MS), new Date(now.getTime() + 40*DAY_MS)).filter(p => p.date > now).slice(0,4);
+  $('#nextPhases').innerHTML = upcoming.map(p => {
+    const days = Math.ceil((p.date - now)/DAY_MS);
+    return `<button class="np" type="button" data-date="${p.date.toISOString()}">${phaseIcon(p.type)}
+      <div><b>${PERIODS[p.type].short}</b><small>${fmtDay(p.date)} · ${fmtTime(p.date)}</small><em>${days <= 1 ? 'mañana o antes' : 'en ' + days + ' días'}</em></div></button>`;
+  }).join('');
+  document.querySelectorAll('.np').forEach(b => b.onclick = () => {
+    const d = new Date(b.dataset.date);
+    state.month = d.getMonth(); state.year = d.getFullYear(); renderCalendar(); openDay(d);
+  });
+}
+
+/* =========================================================
+   RENDER: CALENDARIO
+   ========================================================= */
+function renderFilters(){
+  const used = ['siembra','raiz','trasplante','poda','cosecha','abonar','plagas','suelo','pelo','depil'];
+  $('#filters').innerHTML = `<span class="lbl">Resaltar días para:</span>` + used.map(k => {
+    const c = CATS[k];
+    return `<button type="button" class="fchip" data-k="${k}" style="--c:var(${c.color})" aria-pressed="${state.filter === k}">${c.icon} ${c.label}</button>`;
+  }).join('');
+  document.querySelectorAll('.fchip').forEach(b => b.onclick = () => {
+    state.filter = state.filter === b.dataset.k ? null : b.dataset.k;
+    renderFilters(); renderCalendar();
+  });
+}
+
+function renderCalendar(){
+  const { month, year } = state;
+  $('#monthTitle').textContent = `${MONTHS[month]} ${year}`;
+  const grid = $('#grid');
+  const first = new Date(year, month, 1);
+  const days = new Date(year, month + 1, 0).getDate();
+  const offset = (first.getDay() + 6) % 7;
+  const todayKey = isoKey(new Date());
+  let html = DOW.map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < offset; i++) html += `<div class="day blank"></div>`;
+
+  for (let d = 1; d <= days; d++){
+    const date = new Date(year, month, d);
+    const info = dayInfo(date);
+    const key = isoKey(date);
+    const cls = ['day'];
+    if (key === todayKey) cls.push('today');
+    if (info.event) cls.push('event');
+    if (info.notes.length) cls.push('has-note');
+    if (state.filter && info.acts.some(a => a[0] === state.filter)) cls.push('match');
+    const ev = info.event ? `<div class="ev">${PERIODS[info.event.type].short} ${fmtTime(info.event.date)}</div>` : '';
+    const tags = info.acts.slice(0,3).map(([k,l]) => `<span class="tag" style="--c:var(${CATS[k].color})">${CATS[k].icon} ${esc(CATS[k].short || CATS[k].label)}</span>`).join('');
+    const dots = info.acts.map(([k]) => `<span class="dot" style="--c:var(${CATS[k].color})"></span>`).join('');
+    const label = `${d} de ${MONTHS[month]}, ${PERIODS[info.period].name}, ${Math.round(info.illum*100)}% iluminada${info.notes.length ? ', con notas' : ''}`;
+    html += `<button type="button" class="${cls.join(' ')}" data-d="${d}" aria-label="${label}">
+      <div class="num"><span>${d}</span><small>${Math.round(info.illum*100)}%</small></div>
+      <div class="m">${moonSVG(info.illum, info.waxing)}</div>
+      ${ev}
+      <div class="tags">${tags}</div>
+      <div class="dots">${dots}</div>
+    </button>`;
+  }
+  grid.innerHTML = html;
+  grid.classList.toggle('filtering', !!state.filter);
+  if (state.filter) grid.style.setProperty('--fc', `var(${CATS[state.filter].color})`);
+  grid.querySelectorAll('.day[data-d]').forEach(b => b.onclick = () => openDay(new Date(year, month, +b.dataset.d)));
+  renderSow();
+}
+
+function renderPeriods(){
+  $('#periods').innerHTML = PERIOD_ORDER.map(k => `
+    <div class="period">${phaseIcon(k)}<div><b>${PERIODS[k].name}</b><p>${PERIODS[k].desc}</p></div></div>`).join('');
+}
+const PERIOD_ORDER = ['nueva','creciente','llena','menguante'];
+
+function renderSow(){
+  const idx = state.hemi === 'S' ? state.month : (state.month + 6) % 12;
+  $('#sowTitle').textContent = `🌱 Qué sembrar en ${MONTHS[state.month]}`;
+  $('#sowList').innerHTML = SOW_SOUTH[idx].map(s => `<span class="chip" style="--c:var(--c-siembra)">${esc(s)}</span>`).join('');
+  $('#sowNote').textContent = `Orientativo para clima templado del hemisferio ${state.hemi === 'S' ? 'sur' : 'norte'}. Ajusta según tu zona y heladas.`;
+}
+
+/* =========================================================
+   DETALLE DEL DÍA
+   ========================================================= */
+function openDay(date){
+  state.dlgDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  fillDialog();
+  const dlg = $('#dlg');
+  if (!dlg.open) dlg.showModal();
+}
+
+function fillDialog(){
+  const date = state.dlgDate;
+  const info = dayInfo(date);
+  const P = PERIODS[info.period];
+  $('#dlgMoon').innerHTML = moonSVG(info.illum, info.waxing, { detail:true });
+  $('#dlgTitle').textContent = date.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
+  $('#dlgSub').textContent = `${P.name} · ${Math.round(info.illum*100)}% iluminada` +
+    (info.event ? ` · ${PERIODS[info.event.type].name} exacta a las ${fmtTime(info.event.date)}` : '');
+  $('#dlgActs').innerHTML = info.acts.map(([k,l]) => {
+    const c = CATS[k];
+    return `<a class="act" style="--c:var(${c.color})" target="_blank" rel="noopener"
+      href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.q)}">
+      <i>${c.icon}</i><span>${esc(l || c.label)}</span><span class="yt">▶ Ver videos</span></a>`;
+  }).join('') + `<p class="note">${esc(P.desc)}</p>`;
+  renderNotes();
+
+  const text = `🌙 Calendario Lunar Agrícola\n📅 ${$('#dlgTitle').textContent}\n${P.name} (${Math.round(info.illum*100)}% iluminada)\n📋 ${info.acts.map(([k,l]) => l || CATS[k].label).join(', ')}` +
+    (info.notes.length ? `\n📝 ${info.notes.join(' · ')}` : '') + `\n${location.href.split('#')[0]}`;
+  $('#dlgWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+  $('#dlgCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(text); toast('Copiado al portapapeles'); }
+    catch { toast('No se pudo copiar'); }
+  };
+}
+
+function renderNotes(){
+  const key = isoKey(state.dlgDate);
+  const notes = state.notes[key] || [];
+  const box = $('#dlgNotes');
+  box.innerHTML = notes.length ? '' : `<p class="note" style="margin:0">Sin notas para este día.</p>`;
+  notes.forEach((n, i) => {
+    const row = document.createElement('div');
+    row.className = 'note-item';
+    const s = document.createElement('span'); s.textContent = '📝 ' + n;
+    const del = document.createElement('button');
+    del.type = 'button'; del.textContent = '✕'; del.setAttribute('aria-label', 'Eliminar nota');
+    del.onclick = () => {
+      notes.splice(i, 1);
+      if (!notes.length) delete state.notes[key]; else state.notes[key] = notes;
+      store.set('lunarNotes_v3', state.notes);
+      renderNotes(); renderCalendar(); toast('Nota eliminada');
+    };
+    row.append(s, del); box.appendChild(row);
+  });
+}
+
+$('#noteForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#noteInput').value.trim();
+  if (!v) return;
+  const key = isoKey(state.dlgDate);
+  (state.notes[key] ||= []).push(v);
+  store.set('lunarNotes_v3', state.notes);
+  $('#noteInput').value = '';
+  fillDialog(); renderCalendar(); toast('Nota guardada');
+});
+$('#dlgClose').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+function shiftDlg(n){
+  const d = new Date(state.dlgDate); d.setDate(d.getDate() + n);
+  state.dlgDate = d;
+  if (d.getMonth() !== state.month || d.getFullYear() !== state.year){ state.month = d.getMonth(); state.year = d.getFullYear(); renderCalendar(); }
+  fillDialog();
+}
+$('#dlgPrev').onclick = () => shiftDlg(-1);
+$('#dlgNext').onclick = () => shiftDlg(1);
+
+/* =========================================================
+   NAVEGACIÓN, TEMA, HEMISFERIO
+   ========================================================= */
+function moveMonth(n){
+  state.month += n;
+  if (state.month < 0){ state.month = 11; state.year--; }
+  if (state.month > 11){ state.month = 0; state.year++; }
+  renderCalendar();
+}
+$('#prev').onclick = () => moveMonth(-1);
+$('#next').onclick = () => moveMonth(1);
+$('#todayBtn').onclick = () => { const t = new Date(); state.month = t.getMonth(); state.year = t.getFullYear(); renderCalendar(); };
+
+document.addEventListener('keydown', e => {
+  if ($('#dlg').open){
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowLeft') shiftDlg(-1);
+    if (e.key === 'ArrowRight') shiftDlg(1);
+    return;
+  }
+  if (e.key === 'ArrowLeft') moveMonth(-1);
+  if (e.key === 'ArrowRight') moveMonth(1);
+});
+
+// Deslizar en móvil
+(() => {
+  let x0 = null, y0 = null;
+  const g = $('#grid');
+  g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+  g.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) moveMonth(dx < 0 ? 1 : -1);
+    x0 = null;
+  });
+})();
+
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.theme);
+  $('#themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  document.querySelector('meta[name=theme-color]').content = state.theme === 'dark' ? '#0b1020' : '#f5f1e6';
+}
+$('#themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; store.set('lunarTheme2', state.theme); applyTheme(); };
+
+function applyHemi(){
+  $('#hemiS').setAttribute('aria-pressed', state.hemi === 'S');
+  $('#hemiN').setAttribute('aria-pressed', state.hemi === 'N');
+}
+function setHemi(h){ state.hemi = h; store.set('lunarHemi', h); applyHemi(); renderAll(); toast(`Hemisferio ${h === 'S' ? 'sur' : 'norte'}`); }
+$('#hemiS').onclick = () => setHemi('S');
+$('#hemiN').onclick = () => setHemi('N');
+
+/* =========================================================
+   EXPORTAR / IMPORTAR / ICS
+   ========================================================= */
+function download(name, content, type){
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = Object.assign(document.createElement('a'), { href:url, download:name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('#exportBtn').onclick = () => {
+  download(`calendario-lunar-notas-${isoKey(new Date())}.json`, JSON.stringify({ version:3, notes:state.notes, exported:new Date().toISOString() }, null, 2), 'application/json');
+  toast('Notas exportadas');
+};
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      let incoming = {};
+      if (data.version === 3 && data.notes) incoming = data.notes;
+      else if (data.customActivities){ // formato antiguo
+        for (const [k, arr] of Object.entries(data.customActivities)){
+          const m = k.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+          if (m) incoming[isoKey(new Date(+m[1], +m[2], +m[3]))] = arr;
         }
+      } else throw 0;
+      for (const [k, arr] of Object.entries(incoming)){
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(arr)) continue;
+        state.notes[k] = [...new Set([...(state.notes[k] || []), ...arr.map(String)])];
+      }
+      store.set('lunarNotes_v3', state.notes);
+      renderCalendar(); toast('Notas importadas');
+    } catch { toast('El archivo no es válido'); }
+  };
+  r.readAsText(f); e.target.value = '';
+};
+$('#icsBtn').onclick = () => {
+  const from = new Date(), to = new Date(from.getTime() + 366*DAY_MS);
+  const z = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const ev = phasesBetween(from, to).map(p => {
+    const P = PERIODS[p.type];
+    return ['BEGIN:VEVENT', `UID:${p.type}-${z(p.date)}@calendariolunar`, `DTSTAMP:${z(new Date())}`,
+      `DTSTART:${z(p.date)}`, `DTEND:${z(new Date(p.date.getTime() + 36e5))}`,
+      `SUMMARY:${PHASE_EMOJI[p.type]} ${P.name}`,
+      `DESCRIPTION:${P.desc.replace(/[,;]/g, m => '\\' + m)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n');
+  });
+  download('fases-lunares.ics', ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Calendario Lunar Agricola//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Fases lunares', ...ev, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
+  toast('Fases de los próximos 12 meses descargadas');
+};
+const PHASE_EMOJI = { nueva:'🌑', creciente:'🌓', llena:'🌕', menguante:'🌗' };
 
-        // ============================================
-        // FUNCIONES LUNARES
-        // ============================================
-        function getMoonPhase(date = new Date()) {
-            const knownNewMoon = new Date(2026, 0, 17);
-            const diffDays = (date - knownNewMoon) / (1000 * 60 * 60 * 24);
-            const cycleDays = ((diffDays % 29.53) + 29.53) % 29.53;
+/* =========================================================
+   MÚSICA AMBIENTAL (Web Audio, suave)
+   ========================================================= */
+const music = { ctx:null, master:null, timer:null, on:false };
+function playPad(){
+  const { ctx, master } = music;
+  const chords = [[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[164.81,207.65,246.94]];
+  const chord = chords[Math.floor(Math.random()*chords.length)];
+  const t = ctx.currentTime;
+  chord.forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = i ? 'sine' : 'triangle'; o.frequency.value = f / 2; o.detune.value = (Math.random()-.5)*8;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 2.5); g.gain.linearRampToValueAtTime(0, t + 7.5);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 8);
+  });
+}
+$('#musicBtn').onclick = () => {
+  if (!music.ctx){
+    try {
+      music.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      music.master = music.ctx.createBiquadFilter(); music.master.type = 'lowpass'; music.master.frequency.value = 900;
+      const g = music.ctx.createGain(); g.gain.value = 0.6; music.master.connect(g).connect(music.ctx.destination);
+    } catch { toast('Tu navegador no soporta audio'); return; }
+  }
+  music.on = !music.on;
+  $('#musicBtn').setAttribute('aria-pressed', music.on);
+  if (music.on){ music.ctx.resume(); playPad(); music.timer = setInterval(playPad, 6000); toast('Música ambiental activada'); }
+  else { clearInterval(music.timer); toast('Música desactivada'); }
+};
 
-            let phaseIndex = 0;
-            if (cycleDays < 1 || cycleDays >= 28.5) phaseIndex = 0;
-            else if (cycleDays >= 1 && cycleDays < 7) phaseIndex = 1;
-            else if (cycleDays >= 7 && cycleDays < 14.5) phaseIndex = 2;
-            else if (cycleDays >= 14.5 && cycleDays < 22) phaseIndex = 3;
-            else phaseIndex = 0;
+/* =========================================================
+   ESTRELLAS
+   ========================================================= */
+function initStars(){
+  const cv = $('#stars'), ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [], dpr = Math.min(devicePixelRatio || 1, 2);
+  function resize(){
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    const n = Math.round(innerWidth * innerHeight / 9000);
+    stars = Array.from({ length:n }, () => ({ x:Math.random()*cv.width, y:Math.random()*cv.height, r:(Math.random()*1.2+.3)*dpr, p:Math.random()*Math.PI*2, s:Math.random()*.02+.005 }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for (const s of stars){
+      s.p += s.s;
+      ctx.globalAlpha = .35 + Math.sin(s.p)*.35 + .2;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  resize(); draw(); addEventListener('resize', resize);
+}
 
-            return {
-                ...MOON_PHASES[phaseIndex],
-                phaseIndex: phaseIndex,
-                dayOfCycle: Math.round(cycleDays),
-                progress: (cycleDays / 29.53) * 100
-            };
-        }
-
-        function getMoonPhaseForDate(date) {
-            const knownNewMoon = new Date(2026, 0, 17);
-            const diffDays = (date - knownNewMoon) / (1000 * 60 * 60 * 24);
-            const cycleDays = ((diffDays % 29.53) + 29.53) % 29.53;
-
-            let phaseIndex = 0;
-            if (cycleDays < 1 || cycleDays >= 28.5) phaseIndex = 0;
-            else if (cycleDays >= 1 && cycleDays < 7) phaseIndex = 1;
-            else if (cycleDays >= 7 && cycleDays < 14.5) phaseIndex = 2;
-            else if (cycleDays >= 14.5 && cycleDays < 22) phaseIndex = 3;
-            else phaseIndex = 0;
-
-            return {
-                ...MOON_PHASES[phaseIndex],
-                phaseIndex: phaseIndex,
-                dayOfCycle: Math.round(cycleDays)
-            };
-        }
-
-        // ============================================
-        // OBTENER ACTIVIDADES
-        // ============================================
-        function getActivitiesForDay(day, month, year) {
-            const date = new Date(year, month, day);
-            const phase = getMoonPhaseForDate(date);
-            const phaseName = phase.name;
-            
-            let activities = [];
-            
-            if (phaseName === 'Luna Llena') {
-                activities = ['Trasplante de plantas con flor', 'Siembra de plantas de hoja', 'Poda'];
-            } else if (phaseName === 'Cuarto Menguante') {
-                activities = ['Control de plagas', 'Siembra de plantas de raíz', 'Trasplante'];
-                if (day >= 16 && day <= 18) activities.push('Depilación');
-                if (day >= 17 && day <= 19) activities.push('Corte de pelo');
-                if (day >= 19 && day <= 21) activities.push('Revitalizar');
-            } else if (phaseName === 'Luna Nueva') {
-                activities = ['Poda', 'Corte de pelo'];
-                if (day >= 23 && day <= 25) activities.push('Depilación');
-                if (day >= 24 && day <= 26) activities.push('Corte de pelo');
-                if (day >= 26 && day <= 28) activities.push('Crecimiento');
-            } else if (phaseName === 'Cuarto Creciente') {
-                activities = ['Corte de pelo', 'Crecimiento', 'Siembra de plantas de fruto'];
-                if (day >= 30 && day <= 31) activities.push('Abonar');
-            }
-
-            const daySpecific = {
-                1: ['Abonar'],
-                2: ['Siembra de plantas de hoja'],
-                5: ['Poda'],
-                6: ['Siembra de plantas de hoja'],
-                7: ['Siembra de plantas de hoja'],
-                8: ['Trasplante de plantas con flor'],
-                9: ['Poda'],
-                10: ['Siembra de plantas de hoja'],
-                11: ['Siembra de plantas de hoja'],
-                12: ['Control de plagas'],
-                13: ['Siembra de plantas de raíz'],
-                14: ['Trasplante'],
-                15: ['Control de plagas'],
-                22: ['Poda'],
-                23: ['Poda'],
-                24: ['Abonar'],
-                25: ['Abonar'],
-                26: ['Abonar'],
-                27: ['Crecimiento'],
-                28: ['Crecimiento'],
-                29: ['Abonar'],
-                30: ['Abonar'],
-                31: ['Abonar']
-            };
-
-            if (daySpecific[day]) {
-                activities = [...new Set([...activities, ...daySpecific[day]])];
-            }
-
-            const key = `${year}-${month}-${day}`;
-            if (customActivities[key]) {
-                activities = [...new Set([...activities, ...customActivities[key]])];
-            }
-
-            return activities;
-        }
-
-        function getActivityClass(activity) {
-            const lower = activity.toLowerCase();
-            if (lower.includes('pod')) return 'poda';
-            if (lower.includes('siembra') || lower.includes('sem')) return 'siembra';
-            if (lower.includes('cosecha') || lower.includes('fruto')) return 'cosecha';
-            if (lower.includes('trasplante')) return 'trasplante';
-            if (lower.includes('abonar')) return 'abonar';
-            if (lower.includes('plaga') || lower.includes('control')) return 'plagas';
-            if (lower.includes('crecimiento')) return 'crecimiento';
-            if (lower.includes('revitalizar')) return 'revitalizar';
-            if (lower.includes('depil')) return 'depilacion';
-            if (lower.includes('corte')) return 'corte';
-            return '';
-        }
-
-        function getYouTubeLink(activity) {
-            const lower = activity.toLowerCase();
-            if (lower.includes('siembra')) return YOUTUBE_VIDEOS.siembra;
-            if (lower.includes('pod')) return YOUTUBE_VIDEOS.poda;
-            if (lower.includes('cosecha')) return YOUTUBE_VIDEOS.cosecha;
-            if (lower.includes('trasplante')) return YOUTUBE_VIDEOS.trasplante;
-            if (lower.includes('abonar')) return YOUTUBE_VIDEOS.abonar;
-            if (lower.includes('plaga') || lower.includes('control')) return YOUTUBE_VIDEOS.plagas;
-            if (lower.includes('crecimiento')) return YOUTUBE_VIDEOS.crecimiento;
-            if (lower.includes('revitalizar')) return YOUTUBE_VIDEOS.revitalizar;
-            if (lower.includes('depil')) return YOUTUBE_VIDEOS.depilacion;
-            if (lower.includes('corte')) return YOUTUBE_VIDEOS.corte;
-            return 'https://www.youtube.com/results?search_query=jardineria+lunar';
-        }
-
-        // ============================================
-        // NOTIFICACIONES
-        // ============================================
-        function showNotification(title, message, type = 'info', duration = 3000) {
-            const container = document.getElementById('notificationContainer');
-            const notification = document.createElement('div');
-            notification.className = `notification ${type}`;
-            notification.innerHTML = `
-                <div class="notification-title ${type}">${title}</div>
-                <div class="notification-message">${message}</div>
-            `;
-            notification.onclick = () => notification.remove();
-            container.appendChild(notification);
-            setTimeout(() => notification.remove(), duration);
-        }
-
-        // ============================================
-        // MÚSICA
-        // ============================================
-        function initAudio() {
-            if (!audioInitialized) {
-                try {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    audioInitialized = true;
-                    return true;
-                } catch (e) { return false; }
-            }
-            return true;
-        }
-
-        function toggleMusic() {
-            if (!initAudio()) return;
-            if (isMusicPlaying) {
-                stopMusic();
-            } else {
-                startMusic();
-            }
-        }
-
-        function startMusic() {
-            if (!audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            isMusicPlaying = true;
-            showNotification('🎵', 'Música ambiental activada', 'info', 2000);
-            playAmbientSound();
-            musicInterval = setInterval(() => { if (isMusicPlaying) playAmbientSound(); }, 2000);
-        }
-
-        function playAmbientSound() {
-            try {
-                if (!audioCtx || audioCtx.state !== 'running') return;
-                const oscillator = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-                const filter = audioCtx.createBiquadFilter();
-                oscillator.connect(filter);
-                filter.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                const notes = [200, 250, 300, 350, 400];
-                oscillator.type = 'sine';
-                oscillator.frequency.value = notes[Math.floor(Math.random() * notes.length)];
-                filter.type = 'lowpass';
-                filter.frequency.value = 300 + Math.random() * 200;
-                gainNode.gain.value = 0.02 + Math.random() * 0.02;
-                oscillator.start();
-                setTimeout(() => { try { oscillator.stop(); } catch(e) {} }, 400 + Math.random() * 400);
-            } catch (e) {}
-        }
-
-        function stopMusic() {
-            isMusicPlaying = false;
-            if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
-            showNotification('🎵', 'Música desactivada', 'info', 1500);
-        }
-
-        // ============================================
-        // TEMAS
-        // ============================================
-        function toggleTheme() {
-            const themes = ['dark', 'light', 'magic'];
-            let idx = themes.indexOf(currentTheme);
-            idx = (idx + 1) % themes.length;
-            currentTheme = themes[idx];
-            document.body.setAttribute('data-theme', currentTheme);
-            localStorage.setItem('lunarTheme', currentTheme);
-            const names = { dark: '🌙 Oscuro', light: '☀️ Claro', magic: '✨ Mágico' };
-            showNotification('🎨', `Tema: ${names[currentTheme]}`, 'info');
-        }
-
-        // ============================================
-        // RENDERIZADO DEL CALENDARIO
-        // ============================================
-        function renderCalendar(month, year) {
-            const grid = document.getElementById('calendarGrid');
-            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-            document.getElementById('monthYear').textContent = `${monthNames[month]} ${year}`;
-
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const today = new Date();
-
-            grid.innerHTML = '';
-
-            const weekDays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-            weekDays.forEach(day => {
-                const header = document.createElement('div');
-                header.className = 'calendar-header';
-                header.textContent = day;
-                grid.appendChild(header);
-            });
-
-            let startOffset = (firstDay === 0) ? 6 : firstDay - 1;
-
-            for (let i = 0; i < startOffset; i++) {
-                const empty = document.createElement('div');
-                empty.className = 'calendar-day empty';
-                grid.appendChild(empty);
-            }
-
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dateObj = new Date(year, month, day);
-                const phase = getMoonPhaseForDate(dateObj);
-                const activities = getActivitiesForDay(day, month, year);
-
-                const cell = document.createElement('div');
-                cell.className = 'calendar-day';
-                
-                if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
-                    cell.classList.add('today');
-                }
-
-                const phaseEmoji = phase.emoji;
-
-                let activitiesHTML = '';
-                if (activities.length > 0) {
-                    const displayActivities = activities.slice(0, 3);
-                    activitiesHTML = displayActivities.map(a => {
-                        const cls = getActivityClass(a);
-                        return `<span class="activity-tag ${cls}">${a}</span>`;
-                    }).join('');
-                    if (activities.length > 3) {
-                        activitiesHTML += `<span class="activity-tag" style="font-size:0.45rem; color:#7070a0;">+${activities.length - 3}</span>`;
-                    }
-                }
-
-                cell.innerHTML = `
-                    <div class="day-number">${day}</div>
-                    <div class="day-phase">${phaseEmoji}</div>
-                    <div class="day-activities">${activitiesHTML}</div>
-                `;
-
-                cell.onclick = () => showPopup(day, month, year, phase, activities);
-
-                grid.appendChild(cell);
-            }
-
-            renderCurrentPhase();
-        }
-
-        // ============================================
-        // FASE ACTUAL
-        // ============================================
-        function renderCurrentPhase() {
-            const now = new Date();
-            const phase = getMoonPhase(now);
-            const activities = getActivitiesForDay(now.getDate(), now.getMonth(), now.getFullYear());
-
-            document.getElementById('phaseEmoji').textContent = phase.emoji;
-            document.getElementById('phaseName').textContent = phase.name;
-            document.getElementById('phaseDate').textContent = `${now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} • Día ${phase.dayOfCycle} de 29.53`;
-
-            let rec = `📋 ${activities.slice(0, 3).join(' • ')}`;
-            if (activities.length === 0) rec = '🌱 Día sin actividades programadas';
-            document.getElementById('phaseRecommendation').textContent = rec;
-        }
-
-        // ============================================
-        // POPUP CENTRADO
-        // ============================================
-        function showPopup(day, month, year, phase, activities) {
-            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-            
-            popupData = { day, month, year, phase, activities };
-            
-            document.getElementById('popupDate').textContent = `${day} de ${monthNames[month]} ${year}`;
-            document.getElementById('popupPhaseEmoji').textContent = phase.emoji;
-            document.getElementById('popupPhaseName').textContent = phase.name;
-
-            const container = document.getElementById('popupActivities');
-            if (activities.length === 0) {
-                container.innerHTML = '<span style="color:#7070a0; font-size:1.1rem;">No hay actividades programadas</span>';
-            } else {
-                container.innerHTML = activities.map(a => {
-                    const cls = getActivityClass(a);
-                    return `<span class="act-tag ${cls}">${a}</span>`;
-                }).join('');
-            }
-
-            // Configurar botón de YouTube
-            const youtubeBtn = document.getElementById('popupYoutubeBtn');
-            const searchTerms = activities.length > 0 ? activities[0] : 'jardineria lunar';
-            const searchQuery = encodeURIComponent(searchTerms + ' tutorial');
-            youtubeBtn.href = `https://www.youtube.com/results?search_query=${searchQuery}`;
-
-            // Configurar botón de WhatsApp
-            const whatsappBtn = document.getElementById('popupWhatsappBtn');
-            const dateStr = `${day} de ${monthNames[month]} ${year}`;
-            const activitiesStr = activities.join(', ');
-            const message = `🌙 *Calendario Lunar Agrícola*%0A📅 *${dateStr}*%0A🌙 *${phase.name}* ${phase.emoji}%0A📋 *Actividades:* ${activitiesStr || 'Sin actividades'}`;
-            whatsappBtn.href = `https://wa.me/?text=${message}`;
-
-            document.getElementById('popupOverlay').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closePopup(e) {
-            if (e && e.target !== e.currentTarget) return;
-            document.getElementById('popupOverlay').classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-
-        function addCustomActivityFromPopup() {
-            if (!popupData) return;
-            const { day, month, year } = popupData;
-            const activity = prompt('📝 Ingresa la actividad para este día:');
-            if (activity && activity.trim()) {
-                const key = `${year}-${month}-${day}`;
-                if (!customActivities[key]) customActivities[key] = [];
-                customActivities[key].push(activity.trim());
-                localStorage.setItem('lunarCustomActivities', JSON.stringify(customActivities));
-                renderCalendar(currentMonth, currentYear);
-                showNotification('✅', `Actividad "${activity.trim()}" agregada`, 'success');
-                
-                // Actualizar popup
-                const phase = getMoonPhaseForDate(new Date(year, month, day));
-                const activities = getActivitiesForDay(day, month, year);
-                showPopup(day, month, year, phase, activities);
-            }
-        }
-
-        // ============================================
-        // EXPORTAR / IMPORTAR
-        // ============================================
-        function exportCalendar() {
-            const data = {
-                customActivities: customActivities,
-                date: new Date().toISOString(),
-                version: '2.0'
-            };
-            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `calendario_lunar_${new Date().toISOString().split('T')[0]}.json`;
-            a.click();
-            showNotification('💾', 'Calendario exportado!', 'success');
-        }
-
-        function importCalendar(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.customActivities) {
-                        customActivities = data.customActivities;
-                        localStorage.setItem('lunarCustomActivities', JSON.stringify(customActivities));
-                        renderCalendar(currentMonth, currentYear);
-                        showNotification('✅', 'Calendario importado!', 'success');
-                    }
-                } catch (error) {
-                    showNotification('❌', 'Error al importar', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        // ============================================
-        // NAVEGACIÓN
-        // ============================================
-        function goToday() {
-            const today = new Date();
-            currentMonth = today.getMonth();
-            currentYear = today.getFullYear();
-            renderCalendar(currentMonth, currentYear);
-            showNotification('📍', 'Volviendo al día de hoy', 'info');
-        }
-
-        // ============================================
-        // EVENT LISTENERS
-        // ============================================
-        document.addEventListener('DOMContentLoaded', () => {
-            initStars();
-            document.body.setAttribute('data-theme', currentTheme);
-            
-            const today = new Date();
-            currentMonth = today.getMonth();
-            currentYear = today.getFullYear();
-            renderCalendar(currentMonth, currentYear);
-
-            document.getElementById('prevMonth').addEventListener('click', () => {
-                currentMonth--;
-                if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-                renderCalendar(currentMonth, currentYear);
-            });
-
-            document.getElementById('nextMonth').addEventListener('click', () => {
-                currentMonth++;
-                if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-                renderCalendar(currentMonth, currentYear);
-            });
-
-            setInterval(renderCurrentPhase, 300000);
-        });
-
-        // ============================================
-        // EXPORTAR FUNCIONES GLOBALES
-        // ============================================
-        window.toggleTheme = toggleTheme;
-        window.toggleMusic = toggleMusic;
-        window.goToday = goToday;
-        window.exportCalendar = exportCalendar;
-        window.importCalendar = importCalendar;
-        window.closePopup = closePopup;
-        window.addCustomActivityFromPopup = addCustomActivityFromPopup;
-        window.showNotification = showNotification;
-    </script>
+/* =========================================================
+   INICIO
+   ========================================================= */
+function renderAll(){ renderToday(); renderPeriods(); renderCalendar(); if ($('#dlg').open) fillDialog(); }
+applyTheme(); applyHemi(); renderFilters(); renderAll(); initStars();
+$('#tzInfo').textContent = 'Horas en ' + (Intl.DateTimeFormat().resolvedOptions().timeZone || 'hora local').replace(/_/g,' ');
+setInterval(renderToday, 5*60*1000);
+</script>
 </body>
 </html>
