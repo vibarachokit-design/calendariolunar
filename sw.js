@@ -1,5 +1,5 @@
 // Luna Verde: primero la red (para recibir siempre la última versión), caché como respaldo sin conexión
-const CACHE = 'luna-verde-v2';
+const CACHE = 'luna-verde-v3';
 const CORE = ['./', 'index.html', 'manifest.json', 'assets/moon.webp', 'assets/hojas.webp', 'assets/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

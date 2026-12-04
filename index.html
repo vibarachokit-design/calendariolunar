@@ -6,7 +6,7 @@
 <title>Luna Verde · Calendario Lunar Agrícola</title>
 <meta name="description" content="Luna Verde: calendario lunar agrícola con fases exactas, qué sembrar, podar y cosechar cada día. Hemisferio sur y norte.">
 <meta name="theme-color" content="#080d1c">
-<meta name="author" content="Vibarachokit (Ibar Araya) · Espacio Creativo Vibarachokit">
+<meta name="author" content="Vibarachokit (Ibar Araya) · Estudio Creativo Vibarachokit">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -222,7 +222,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
   border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-decoration:none;color:var(--muted);font-size:.74rem;line-height:1.25}
 .credit .logo{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;
   background:var(--gold-grad);color:var(--gold-ink);font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.15rem;box-shadow:0 0 14px rgba(233,182,92,.35)}
-.credit .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.credit .logo img{width:100%;height:100%;object-fit:cover}
+.credit .logo:has(img){background:#f4f0e2}
+.logo-full{display:block;width:min(240px,80%);margin:0 auto 6px;padding:16px 20px;border-radius:20px;background:#fafaf8;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.logo-full img{width:100%;height:auto}
 .credit b{color:var(--ink);font-weight:600;display:block;font-size:.8rem}
 .credit-big{flex-direction:column;text-align:center;border-radius:var(--r-lg);padding:20px;width:100%;margin-top:14px}
 .credit-big .logo{width:76px;height:76px;font-size:2.1rem}
@@ -428,14 +431,14 @@ dialog.sheet[open] .panel{animation:up .32s cubic-bezier(.2,.9,.3,1)}
       <br><br>📲 <b>Para tenerla como app:</b> en iPhone toca Compartir → “Agregar a inicio”; en Android, menú ⋮ → “Instalar app”.
     </div>
     <div class="credit credit-big">
-      <span class="logo"><img src="assets/logo-vibarachokit.png" alt="Logo Espacio Creativo Vibarachokit" onerror="this.parentNode.textContent='V'"></span>
-      <span>Creado por<b>Vibarachokit (Ibar Araya)</b>Espacio Creativo Vibarachokit</span>
+      <span class="logo-full"><img src="assets/logo-vibarachokit-full.webp" alt="Logo Vibarachokit Estudio Creativo" loading="lazy"></span>
+      <span>Creado por<b>Vibarachokit (Ibar Araya)</b>Estudio Creativo Vibarachokit</span>
     </div>
   </section>
   </main>
   <footer class="credit" aria-label="Créditos">
-    <span class="logo"><img src="assets/logo-vibarachokit.png" alt="Logo Espacio Creativo Vibarachokit" onerror="this.parentNode.textContent='V'"></span>
-    <span>Creado por <b>Vibarachokit (Ibar Araya)</b>Espacio Creativo Vibarachokit</span>
+    <span class="logo"><img src="assets/logo-vibarachokit.png" alt="Logo Estudio Creativo Vibarachokit" onerror="this.parentNode.textContent='V'"></span>
+    <span>Creado por <b>Vibarachokit (Ibar Araya)</b>Estudio Creativo Vibarachokit</span>
   </footer>
 </div>
 
