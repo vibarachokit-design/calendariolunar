@@ -6,6 +6,7 @@
 <title>Luna Verde · Calendario Lunar Agrícola</title>
 <meta name="description" content="Luna Verde: calendario lunar agrícola con fases exactas, qué sembrar, podar y cosechar cada día. Hemisferio sur y norte.">
 <meta name="theme-color" content="#080d1c">
+<meta name="author" content="Vibarachokit (Ibar Araya) · Espacio Creativo Vibarachokit">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,6 +34,8 @@
   --c-abonar:#d9ad85; --c-plagas:#ffab6b; --c-suelo:#b39cff; --c-semillas:#f6d68f; --c-pelo:#7fd9e8; --c-depil:#f3a3d3;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body[data-view="ajustes"] footer.credit{display:none}
 html,body{background:var(--bg);overscroll-behavior-y:none}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100dvh;line-height:1.4;font-size:15px;overflow-x:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -214,6 +217,18 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .about{padding:18px;font-size:.84rem;color:var(--muted);line-height:1.55}
 .about b{color:var(--ink)}
 
+/* ===== Créditos ===== */
+.credit{display:flex;align-items:center;justify-content:center;gap:10px;margin:30px auto 0;padding:10px 16px 10px 10px;width:fit-content;max-width:100%;
+  border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-decoration:none;color:var(--muted);font-size:.74rem;line-height:1.25}
+.credit .logo{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;
+  background:var(--gold-grad);color:var(--gold-ink);font-family:Fraunces,Georgia,serif;font-weight:600;font-size:1.15rem;box-shadow:0 0 14px rgba(233,182,92,.35)}
+.credit .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.credit b{color:var(--ink);font-weight:600;display:block;font-size:.8rem}
+.credit-big{flex-direction:column;text-align:center;border-radius:var(--r-lg);padding:20px;width:100%;margin-top:14px}
+.credit-big .logo{width:76px;height:76px;font-size:2.1rem}
+.credit-big b{font-size:1rem;font-family:Fraunces,Georgia,serif}
+input.time{background:rgba(255,255,255,.06);border:1px solid var(--line-2);border-radius:999px;color:var(--gold);font:inherit;font-weight:700;padding:7px 10px;color-scheme:dark;width:136px;flex:none;font-size:.9rem}
+
 /* ===== Barra inferior ===== */
 .tabbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));
   width:min(448px,calc(100% - 24px));height:var(--tab-h);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;
@@ -381,9 +396,14 @@ dialog.sheet[open] .panel{animation:up .32s cubic-bezier(.2,.9,.3,1)}
         <span>Música ambiental<small>Sonido suave mientras planificas</small></span>
         <i class="toggle" id="musicTgl"></i>
       </button>
+      <label class="row-btn glass" for="alarmTime">
+        <svg class="i" viewBox="0 0 24 24" data-i="bell"></svg>
+        <span>Hora de alarmas<small>Fases y recordatorios</small></span>
+        <input class="time" type="time" id="alarmTime" value="12:00" step="900">
+      </label>
       <button class="row-btn glass" id="icsBtn" type="button">
         <svg class="i" viewBox="0 0 24 24" data-i="calendar"></svg>
-        <span>Fases en mi calendario<small>Google, Apple u Outlook (.ics, 12 meses)</small></span>
+        <span>Fases en mi calendario<small id="icsSub">Google, Apple u Outlook · alarma a las 12:00</small></span>
         <svg class="i chev" viewBox="0 0 24 24" data-i="chevR"></svg>
       </button>
       <button class="row-btn glass" id="exportBtn" type="button">
@@ -407,8 +427,16 @@ dialog.sheet[open] .panel{animation:up .32s cubic-bezier(.2,.9,.3,1)}
       <b>Luna Verde</b> calcula las fases con el algoritmo astronómico de Meeus, en la hora de tu teléfono. Las recomendaciones siguen la tradición agrícola lunar: úsalas como guía junto con el clima de tu zona.
       <br><br>📲 <b>Para tenerla como app:</b> en iPhone toca Compartir → “Agregar a inicio”; en Android, menú ⋮ → “Instalar app”.
     </div>
+    <div class="credit credit-big">
+      <span class="logo"><img src="assets/logo-vibarachokit.png" alt="Logo Espacio Creativo Vibarachokit" onerror="this.parentNode.textContent='V'"></span>
+      <span>Creado por<b>Vibarachokit (Ibar Araya)</b>Espacio Creativo Vibarachokit</span>
+    </div>
   </section>
   </main>
+  <footer class="credit" aria-label="Créditos">
+    <span class="logo"><img src="assets/logo-vibarachokit.png" alt="Logo Espacio Creativo Vibarachokit" onerror="this.parentNode.textContent='V'"></span>
+    <span>Creado por <b>Vibarachokit (Ibar Araya)</b>Espacio Creativo Vibarachokit</span>
+  </footer>
 </div>
 
 <nav class="tabbar glass" aria-label="Secciones">
@@ -955,7 +983,7 @@ function openDay(date){
 }
 function shareText(info){
   const P = PERIODS[info.period];
-  return `🌙 Luna Verde · Calendario Lunar Agrícola\n📅 ${fmtLong(info.date)}\n${PHASE_EMOJI[info.period]} ${P.name} (${Math.round(info.illum*100)}% iluminada)\n📋 ${info.acts.map(([k,l]) => l || CATS[k].label).join(', ')}` +
+  return `🌙 Luna Verde · Calendario Lunar Agrícola (por Vibarachokit)\n📅 ${fmtLong(info.date)}\n${PHASE_EMOJI[info.period]} ${P.name} (${Math.round(info.illum*100)}% iluminada)\n📋 ${info.acts.map(([k,l]) => l || CATS[k].label).join(', ')}` +
     (info.notes.length ? `\n📝 ${info.notes.join(' · ')}` : '') + `\n${location.href.split('#')[0]}`;
 }
 function fillDialog(){
@@ -1006,15 +1034,25 @@ $('#dlgNext').onclick = () => shiftDlg(1);
 $('#dlgCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(shareText(dayInfo(state.dlgDate))); toast('Copiado'); } catch { toast('No se pudo copiar'); }
 };
+/* Alarmas: por defecto a las 12:00 (mediodía) del día de cada fase */
+function alarmHM(){ const v = (store.get('lunaVerdeAlarm', '12:00') || '12:00').split(':'); return [+v[0] || 12, +v[1] || 0]; }
+function atAlarm(day){ const [h, m] = alarmHM(); return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m); }
+const icsZ = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+const icsEsc = t => String(t).replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+function icsEvent({ uid, start, summary, desc }){
+  return ['BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${icsZ(new Date())}`, `DTSTART:${icsZ(start)}`, `DTEND:${icsZ(new Date(start.getTime() + 30*60e3))}`,
+    `SUMMARY:${icsEsc(summary)}`, `DESCRIPTION:${icsEsc(desc)}`,
+    'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(summary)}`, 'END:VALARM', 'END:VEVENT'].join('\r\n');
+}
+const icsCal = (name, events) => ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vibarachokit//Luna Verde//ES','CALSCALE:GREGORIAN',`X-WR-CALNAME:${name}`, ...events, 'END:VCALENDAR'].join('\r\n');
+const hmLabel = () => alarmHM().map(pad).join(':');
+
 $('#dlgRemind').onclick = () => {
   const info = dayInfo(state.dlgDate), d = info.date;
-  const ds = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`, de = isoKey(addDays(d,1)).replace(/-/g,'');
-  const desc = info.acts.map(([k,l]) => l || CATS[k].label).join(', ') + (info.notes.length ? ' | Notas: ' + info.notes.join(' · ') : '');
-  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Luna Verde//ES','BEGIN:VEVENT',`UID:${ds}-${Date.now()}@lunaverde`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}`,
-    `DTSTART;VALUE=DATE:${ds}`,`DTEND;VALUE=DATE:${de}`,`SUMMARY:${PHASE_EMOJI[info.period]} Huerto: ${PERIODS[info.period].name}`,
-    `DESCRIPTION:${desc.replace(/[,;\\]/g, m => '\\' + m)}`,'BEGIN:VALARM','TRIGGER:PT8H','ACTION:DISPLAY','DESCRIPTION:Tareas del huerto','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  download(`luna-verde-${isoKey(d)}.ics`, ics, 'text/calendar');
-  toast('Recordatorio descargado');
+  const desc = 'Tareas: ' + info.acts.map(([k,l]) => l || CATS[k].label).join(', ') + (info.notes.length ? '\nNotas: ' + info.notes.join(' · ') : '') + '\n\nLuna Verde · por Vibarachokit (Ibar Araya)';
+  const ev = icsEvent({ uid:`dia-${isoKey(d)}-${Date.now()}@lunaverde`, start:atAlarm(d), summary:`${PHASE_EMOJI[info.period]} Huerto: ${PERIODS[info.period].name}`, desc });
+  download(`luna-verde-${isoKey(d)}.ics`, icsCal('Luna Verde', [ev]), 'text/calendar');
+  toast(`Recordatorio a las ${hmLabel()} descargado`);
 };
 
 /* =========================================================
@@ -1024,6 +1062,7 @@ const VIEWS = ['inicio','cultivos','calendario','ajustes'];
 function go(v, push = true){
   if (!VIEWS.includes(v)) v = 'inicio';
   state.view = v;
+  document.body.dataset.view = v;
   VIEWS.forEach(x => $('#v-' + x).classList.toggle('on', x === v));
   document.querySelectorAll('.tab').forEach(t => { if (t.dataset.v === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
   if (v === 'calendario'){ state.month = state.sel.getMonth(); state.year = state.sel.getFullYear(); renderCalendar(); }
@@ -1103,13 +1142,23 @@ $('#importFile').onchange = e => {
   r.readAsText(f); e.target.value = '';
 };
 $('#icsBtn').onclick = () => {
+  // Cada fase se agenda a la hora elegida (12:00 por defecto) del día en que ocurre, no a la hora exacta de madrugada
   const from = new Date(), to = new Date(from.getTime() + 366*DAY_MS);
-  const z = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const ev = phasesBetween(from, to).map(p => ['BEGIN:VEVENT', `UID:${p.type}-${z(p.date)}@lunaverde`, `DTSTAMP:${z(new Date())}`,
-    `DTSTART:${z(p.date)}`, `DTEND:${z(new Date(p.date.getTime() + 36e5))}`, `SUMMARY:${PHASE_EMOJI[p.type]} ${PERIODS[p.type].name}`,
-    `DESCRIPTION:${PERIODS[p.type].desc.replace(/[,;]/g, m => '\\' + m)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n'));
-  download('luna-verde-fases.ics', ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Luna Verde//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Luna Verde · Fases', ...ev, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
-  toast('Fases de 12 meses descargadas');
+  const ev = phasesBetween(from, to).map(p => {
+    const P = PERIODS[p.type];
+    return icsEvent({ uid:`${p.type}-${icsZ(p.date)}@lunaverde`, start:atAlarm(p.date), summary:`${PHASE_EMOJI[p.type]} ${P.name}`,
+      desc:`${P.name} exacta: ${fmtLong(p.date)} a las ${fmtTime(p.date)}.\n${P.desc}\nRecomendado: ${P.acts.map(([k,l]) => l || CATS[k].label).join(', ')}.\n\nLuna Verde · por Vibarachokit (Ibar Araya)` });
+  });
+  download('luna-verde-fases.ics', icsCal('Luna Verde · Fases', ev), 'text/calendar');
+  toast(`Fases de 12 meses con alarma a las ${hmLabel()}`);
+};
+
+$('#alarmTime').value = hmLabel();
+$('#icsSub').textContent = `Google, Apple u Outlook · alarma a las ${hmLabel()}`;
+$('#alarmTime').onchange = e => {
+  const v = e.target.value || '12:00';
+  store.set('lunaVerdeAlarm', v); $('#icsSub').textContent = `Google, Apple u Outlook · alarma a las ${hmLabel()}`;
+  toast(`Alarmas a las ${hmLabel()}`);
 };
 
 // Instalar como app (Android / Chrome)
