@@ -31,7 +31,7 @@
   --tab-h:74px;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   --c-siembra:#8fd694; --c-raiz:#e0a865; --c-poda:#ff8b8b; --c-cosecha:#f3c95b; --c-trasplante:#7db7ff;
-  --c-abonar:#d9ad85; --c-plagas:#ffab6b; --c-suelo:#b39cff; --c-semillas:#f6d68f; --c-pelo:#7fd9e8; --c-depil:#f3a3d3;
+  --c-abonar:#d9ad85; --c-plagas:#ffab6b; --c-suelo:#b39cff; --c-semillas:#f6d68f; --c-depil:#f3a3d3;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -140,10 +140,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .banner div{position:absolute;left:16px;right:16px;bottom:12px;z-index:1}
 .banner b{font-family:Fraunces,Georgia,serif;font-size:1.3rem;font-weight:600;text-transform:none}
 .banner small{display:block;color:#d6dbea;font-size:.78rem}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .tile{aspect-ratio:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;position:relative;overflow:hidden;color:var(--gold);transition:.25s}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95;transform:scale(1.05)}
-.tile span{position:relative;z-index:1;font-size:.74rem;font-weight:600;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.tile span{position:relative;z-index:1;font-size:.68rem;font-weight:600;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .tile.has-img span{margin-top:auto}
 .tile.has-img::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(180deg,transparent,rgba(6,10,24,.85));pointer-events:none}
 .tile.has-img span{z-index:2}
@@ -687,7 +687,6 @@ const CATS = {
   abonar:    { i:'can',      c:'--c-abonar',    label:'Abonar',                 short:'Abonar', img:'assets/ic/regadera.webp', tile:'assets/ic/regadera.webp', q:'abono organico casero huerto' },
   plagas:    { i:'bug',      c:'--c-plagas',    label:'Control de plagas',      short:'Plagas',    q:'control de plagas organico huerto' },
   suelo:     { i:'shovel',   c:'--c-suelo',     label:'Preparar suelo y desmalezar', short:'Suelo', img:'assets/ic/abono.webp', tile:'assets/ic/abono.webp', q:'como preparar la tierra para sembrar' },
-  pelo:      { i:'comb',     c:'--c-pelo',      label:'Corte de pelo',          short:'Corte de pelo', img:'assets/ic/pelo.webp', tile:'assets/ic/pelo.webp', q:'corte de pelo segun la luna' },
   depil:     { i:'sparkle',  c:'--c-depil',     label:'Depilación',             short:'Depilación',q:'depilacion calendario lunar' },
 };
 
@@ -695,11 +694,11 @@ const PERIODS = {
   nueva:     { name:'Luna Nueva',       short:'Nueva',     desc:'La savia baja a la raíz. Momento de descanso: prepara la tierra, desmaleza y controla plagas.',
                acts:[['suelo'],['plagas'],['poda','Poda de limpieza'],['depil','Depilación (vuelve más lento)']] },
   creciente: { name:'Cuarto Creciente', short:'Creciente', desc:'La savia sube. Siembra y trasplanta lo que crece sobre la tierra: hojas, frutos y flores.',
-               acts:[['siembra'],['trasplante'],['abonar','Abono foliar'],['pelo','Corte de pelo (crece más rápido)']] },
+               acts:[['siembra'],['trasplante'],['abonar','Abono foliar']] },
   llena:     { name:'Luna Llena',       short:'Llena',     desc:'Máxima savia en hojas y frutos. Cosecha lo que se consume fresco y recolecta semillas.',
                acts:[['cosecha','Cosechar frutos y hojas'],['semillas'],['trasplante'],['siembra','Siembra de hojas']] },
   menguante: { name:'Cuarto Menguante', short:'Menguante', desc:'La savia desciende. Siembra raíces y bulbos, poda, abona el suelo y cosecha para guardar.',
-               acts:[['raiz'],['poda'],['abonar','Abonar el suelo'],['cosecha','Cosechar para almacenar'],['pelo','Corte de pelo (fortalece)']] },
+               acts:[['raiz'],['poda'],['abonar','Abonar el suelo'],['cosecha','Cosechar para almacenar']] },
 };
 const PERIOD_ORDER = ['nueva','creciente','llena','menguante'];
 const PHASE_EMOJI = { nueva:'🌑', creciente:'🌓', llena:'🌕', menguante:'🌗' };
@@ -945,7 +944,7 @@ swipe($('#hero'), dir => { state.sel = addDays(state.sel, dir); vibrate(); rende
 /* =========================================================
    CULTIVOS
    ========================================================= */
-const TILE_KEYS = ['siembra','raiz','semillas','poda','cosecha','abonar','suelo','trasplante','pelo'];
+const TILE_KEYS = ['siembra','raiz','semillas','poda','cosecha','abonar','suelo','trasplante'];
 function renderCrops(){
   const m = state.sel.getMonth();
   const idx = state.hemi === 'S' ? m : (m + 6) % 12;
@@ -988,7 +987,7 @@ function renderCrops(){
 /* =========================================================
    CALENDARIO
    ========================================================= */
-const FILTER_KEYS = ['siembra','raiz','trasplante','poda','cosecha','abonar','plagas','suelo','pelo','depil'];
+const FILTER_KEYS = ['siembra','raiz','trasplante','poda','cosecha','abonar','plagas','suelo','depil'];
 function renderFilters(){
   $('#filters').innerHTML = FILTER_KEYS.map(k => {
     const c = CATS[k];
@@ -1265,7 +1264,7 @@ function renderGarden(){
   }
   $('#diary').innerHTML = keys.slice(0, 120).map(k => {
     const [y, m, d] = k.split('-').map(Number), date = new Date(y, m-1, d), info = dayInfo(date);
-    const done = (state.done[k] || []).map(c => `<span class="ok">✓ ${esc(CATS[c] ? CATS[c].short : c)}</span>`).join('');
+    const done = (state.done[k] || []).filter(c => CATS[c]).map(c => `<span class="ok">✓ ${esc(CATS[c].short)}</span>`).join('');
     const notes = (state.notes[k] || []).map(n => `<span>📝 ${esc(n)}</span>`).join('');
     return `<button type="button" class="entry glass" data-k="${k}"><div class="moon">${moonSVG(info.illum, info.waxing, false)}</div>
       <div><b>${relLabel(date)}</b><small>${PERIODS[info.period].name}</small><div class="tg">${done}${notes}</div></div></button>`;
